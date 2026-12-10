@@ -2,7 +2,6 @@ import type { CreateItemBody } from '@webserver-kurs/contracts';
 
 export type Item = { id: string; title: string };
 
-// Порт: сервис знает только этот интерфейс, а не конкретную БД
 export interface ItemRepository {
   list(): Promise<Item[]>;
   get(id: string): Promise<Item | undefined>;

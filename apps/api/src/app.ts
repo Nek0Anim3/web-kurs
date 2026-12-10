@@ -1,11 +1,14 @@
 import { Hono } from 'hono';
 import { itemRoutes } from './routes/items.routes';
 import { NotFoundError, type ItemService } from './services/items.service';
+import { registerRoutes } from './routes/register.routes';
+import type { RegisterService } from './services/register.service';
 
-export function buildApp(deps: { itemService: ItemService }) {
-  const app = new Hono().basePath('/api').route('/items', itemRoutes(deps.itemService));
+export function buildApp(deps: { itemService: ItemService, registerService: RegisterService }) {
+  const app = new Hono().basePath('/api')
+  .route('/items', itemRoutes(deps.itemService))
+  .route('/register', registerRoutes(deps.registerService))
 
-  // Единое место, где доменные ошибки превращаются в HTTP-статусы
   app.onError((err, c) => {
     if (err instanceof NotFoundError) {
       return c.json({ code: 'not_found', message: err.message }, 404);
@@ -17,5 +20,4 @@ export function buildApp(deps: { itemService: ItemService }) {
   return app;
 }
 
-// Только тип: именно его импортирует фронтенд (через import type)
 export type AppType = ReturnType<typeof buildApp>;
