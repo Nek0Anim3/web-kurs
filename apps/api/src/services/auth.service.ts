@@ -1,12 +1,12 @@
-import type { RegisterForm, RegisterResponse } from "@webserver-kurs/contracts";
-import { argon2d, argon2id, hash, verify } from "argon2";
+import { type RegisterForm, AuthResponse, type LoginForm } from "@webserver-kurs/contracts";
+import { hash, verify } from "argon2";
 import { randomUUID } from "crypto";
 import { string, z } from "zod";
 import { RegisterCollection } from "../infra/database.repository";
 import { MongoAPIError, MongoServerError } from "mongodb";
 
-export class RegisterService {
-    async register(data: RegisterForm) {
+export class AuthService {
+    async register(data: RegisterForm): Promise<AuthResponse> {
         data.password = await hash(data.password);
         console.log(`(RegisterService) pushing to DB`);
         try {
@@ -25,12 +25,22 @@ export class RegisterService {
                 status: 'UNDEFINED'
             }
         }
-        
-
         return {
             username: data.username,
             success: true,
             status: 'OK'
         }
+    }
+
+    async login(data: LoginForm): Promise<AuthResponse> {
+        let user = await RegisterCollection.findOne({email: data.email});
+        if (!user) {
+            return {success: false, status: 'UNDEFINED'}
+        }
+        let ver = verify(user.password, data.password);
+        if (!ver) {
+            return {success: false, status: 'VALIDATION_ERROR'};
+        }
+        return {username: user.username, success: true, status: 'OK'};
     }
 }

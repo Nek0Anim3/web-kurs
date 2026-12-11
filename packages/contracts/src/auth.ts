@@ -1,15 +1,32 @@
 import {email, success, uuid, z} from 'zod'
 
+export type HTTPStatusCode = 200 | 201 | 400 | 401 | 403 | 404 | 409 | 500;
+//error codes enum
+export const ERROR_MAP = {
+  OK: { message: 'Success', status: 200 },
+  EMAIL_EXIST: { message: 'Email is claimed', status: 409 },
+  VALIDATION_ERROR: { message: 'Incorrect form data', status: 400 },
+  UNDEFINED: { message: 'Something went wrong', status: 500 },
+} as const satisfies Record<string, { message: string; status: HTTPStatusCode}>;
+
+export const HTTPErrorCodeSchema = z.enum(
+  Object.keys(ERROR_MAP) as [keyof typeof ERROR_MAP, ...(keyof typeof ERROR_MAP)[]]
+);
+
+export type HTTPErrorCode = z.infer<typeof HTTPErrorCodeSchema>;
+
 export const Username = z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_]+$/, 'Only letters, nums, underscore');
 export const Email = z.email("incorrect mail").trim().toLowerCase();
 export const Password = z.string().min(8).max(64);
 
 export const RegisterForm = z.object({username: Username, email: Email, password: Password}).strict();
-export const RegisterResponse = z.union([
+export const AuthResponse = z.union([
     z.object({username: Username}),
-    z.object({success: z.boolean(), status: z.enum(['OK', 'EMAIL_EXIST', 'UNDEFINED'])}) //maybe some other codes will be later
+    z.object({success: z.boolean(), status: HTTPErrorCodeSchema}) //maybe some other codes will be later
 ])
 
+export const LoginForm = z.object({email: Email, password: Password}).strict(); 
 
 export type RegisterForm = z.input<typeof RegisterForm>;
-export type RegisterResponse = z.input<typeof RegisterResponse>;
+export type AuthResponse = z.input<typeof AuthResponse>;
+export type LoginForm = z.input<typeof LoginForm>;
