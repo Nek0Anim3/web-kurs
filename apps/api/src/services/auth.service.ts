@@ -37,7 +37,7 @@ export class AuthService {
         if (!user) {
             return {success: false, status: 'UNDEFINED'}
         }
-        let ver = verify(user.password, data.password);
+        let ver = await verify(user.password, data.password);
         if (!ver) {
             return {success: false, status: 'VALIDATION_ERROR'};
         }

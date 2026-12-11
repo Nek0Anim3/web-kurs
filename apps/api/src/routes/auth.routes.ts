@@ -10,10 +10,16 @@ export const registerRoutes = (service: AuthService) =>
     .post('/register', czValidator('json', RegisterForm), async (c) => {
       const body = c.req.valid('json');
       const user = await service.register(body);
-      return c.json(AuthResponse.parse(user));
+      if ('success' in user && !user.success) {
+        return c.json(AuthResponse.parse(user), 409);
+      }
+      return c.json(AuthResponse.parse(user), 200);
     })
     .post('/login', czValidator('json', LoginForm), async (c) => {
       const body = c.req.valid('json');
-      const user = await service.login(body);
-      return c.json(AuthResponse.parse(user));
+      const user: AuthResponse = await service.login(body);
+      if ('success' in user && !user.success) {
+        return c.json(AuthResponse.parse(user), 409);
+      }
+      return c.json(AuthResponse.parse(user), 200);
     });
