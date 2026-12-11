@@ -1,18 +1,36 @@
-import type { RegisterForm } from "@webserver-kurs/contracts";
+import type { RegisterForm, RegisterResponse } from "@webserver-kurs/contracts";
 import { argon2d, argon2id, hash, verify } from "argon2";
 import { randomUUID } from "crypto";
-import { string } from "zod";
+import { string, z } from "zod";
+import { RegisterCollection } from "../infra/database.repository";
+import { MongoAPIError, MongoServerError } from "mongodb";
 
 export class RegisterService {
     async register(data: RegisterForm) {
-        let passHash: string = await hash(data.password);
-        console.log(`(RegisterService) PASSWORD HASH = ${passHash}`);
-        let ver = await verify(passHash, "12345lolxd");
-        console.log(`(RegisterService) Verification password = ${ver.valueOf()}`);
+        data.password = await hash(data.password);
+        console.log(`(RegisterService) pushing to DB`);
+        try {
+            await RegisterCollection.insertOne(data);
+        }
+        catch (error) {
+            if (error instanceof MongoServerError && error.code === 11000) {
+                console.log("Failed to add user, this email already exists!");
+                return {
+                    success: false,
+                    status: 'EMAIL_EXIST' 
+                }    
+            }
+            return {
+                success: false,
+                status: 'UNDEFINED'
+            }
+        }
+        
+
         return {
-            id: randomUUID(),
             username: data.username,
-            email: data.email
+            success: true,
+            status: 'OK'
         }
     }
 }

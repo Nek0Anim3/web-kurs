@@ -17,6 +17,7 @@
     "@webserver-kurs/contracts": "workspace:*",
     "argon2": "^0.45.2",
     "hono": "catalog:",
+    "mongodb": "^7.10.0",
     "zod": "catalog:"
   },
   "devDependencies": {

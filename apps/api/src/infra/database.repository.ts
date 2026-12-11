@@ -1,0 +1,11 @@
+import { RegisterForm } from "@webserver-kurs/contracts";
+import { MongoClient } from "mongodb";
+import {z} from 'zod'
+
+const client = new MongoClient(process.env.MONGO_URI!);
+await client.connect();
+const db = client.db('wishlistapp');
+
+export const RegisterCollection = db.collection<RegisterForm>('registers');
+//unique mail for each doc.. E11000 catch
+await RegisterCollection.createIndex({ email: 1 }, { unique: true });  
