@@ -1,4 +1,5 @@
-import { RegisterForm, SessionSchema, UserDocument } from "@webserver-kurs/contracts";
+import { RegisterForm, UserDocument } from "@webserver-kurs/contracts";
+import {SessionSchema} from '../util/dbschema'
 import { MongoClient } from "mongodb";
 import {z} from 'zod'
 
@@ -18,5 +19,6 @@ export const RegisterCollection = db.collection<UserDocument>('registers');
 await RegisterCollection.createIndex({ email: 1 }, { unique: true });  
 
 await SessionCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-await SessionCollection.createIndex({ sessionHash: 1 }, { unique: true });
-await SessionCollection.createIndex({ email: 1 }, { unique: true });  
+// await SessionCollection.createIndex({ sessionHash: 1 }, { unique: true });
+// await SessionCollection.createIndex({ email: 1 }, { unique: true });  
+

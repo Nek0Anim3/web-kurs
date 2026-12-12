@@ -24,9 +24,7 @@ export const RegisterForm = z.object({username: Username, email: Email, password
 //for db additional field
 export const UserDocument = RegisterForm.extend({role: z.enum(['user', 'admin']).default('user')});
 
-//session schema for db/server
-export const SessionSchema = z.object({_id: z.string().max(64), email: Email, expiresAt: z.date()});
-export const SessionCookieSchema = z.object({session_id: z.uuid(),});
+
 
 export const AuthResponse = z.discriminatedUnion('success', [
   z.object({
@@ -47,5 +45,3 @@ export type RegisterForm = z.input<typeof RegisterForm>;
 export type AuthResponse = z.infer<typeof AuthResponse>;
 export type LoginForm = z.input<typeof LoginForm>;
 export type UserDocument = z.infer<typeof UserDocument>;
-export type SessionSchema = z.infer<typeof SessionSchema>;
-export type SessionCookie = z.infer<typeof SessionCookieSchema>;

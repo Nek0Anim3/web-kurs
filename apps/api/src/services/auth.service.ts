@@ -1,7 +1,8 @@
-import { type RegisterForm, AuthResponse, type LoginForm, UserDocument, SessionSchema } from "@webserver-kurs/contracts";
+import { type RegisterForm, AuthResponse, type LoginForm, UserDocument } from "@webserver-kurs/contracts";
 import { hash, verify } from "argon2";
+import { SessionSchema } from "../util/dbschema";
 import { RegisterCollection, SessionCollection } from "../infra/database.repository";
-import { MongoServerError } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
 
 export class AuthService {
     async register(data: RegisterForm): Promise<AuthResponse> {
@@ -55,7 +56,7 @@ export class AuthService {
         }
         catch (error) {
             if (error instanceof MongoServerError && error.code === 11000) {
-                console.log("Failed to add token. Already exists, and hasn't expired yet!");    
+                console.error('Duplicate key:', error.keyPattern, error.keyValue);
             }
             return false;
         }
@@ -69,7 +70,7 @@ export class AuthService {
                 status: 'NOTFOUND'
             }
         }
-        let userData = await RegisterCollection.findOne({email: sessionUser.email});
+        let userData = await RegisterCollection.findOne({_id: sessionUser.userid});
         if (!userData) {
             return {
                 success: false,
@@ -91,6 +92,15 @@ export class AuthService {
         }
         catch (error) {
             return false;
+        }
+    }
+    async getObjectID(email: string): Promise<ObjectId> {
+        const user = await RegisterCollection.findOne({email: email});
+        if (user) {
+            return user._id;
+        }
+        else {
+            return new ObjectId;
         }
     }
 }

@@ -1,0 +1,8 @@
+import {z} from 'zod'
+import { ObjectId } from 'mongodb';
+//session schema for db/server
+export const SessionSchema = z.object({_id: z.string().max(64), userid: z.instanceof(ObjectId), expiresAt: z.date()});
+export const SessionCookieSchema = z.object({session_id: z.uuid(),});
+
+export type SessionSchema = z.infer<typeof SessionSchema>;
+export type SessionCookie = z.infer<typeof SessionCookieSchema>;

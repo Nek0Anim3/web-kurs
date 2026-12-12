@@ -1,9 +1,10 @@
 import { Hono } from 'hono';
 import { deleteCookie, setCookie } from 'hono/cookie';
 import { czValidator } from '../util/validatorwrap';
-import { RegisterForm, AuthResponse, LoginForm, SessionCookieSchema } from '@webserver-kurs/contracts';
+import { RegisterForm, AuthResponse, LoginForm } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
 import { createHash } from 'node:crypto';
+import { SessionCookieSchema } from '../util/dbschema';
 
 const SESSION_TTL = 60 * 60 * 24 * 7;
 
@@ -34,7 +35,7 @@ export const registerRoutes = (service: AuthService) =>
       const expiresAt = new Date(Date.now() + SESSION_TTL * 1000);
       let result = await service.saveSessionUUID({
         _id: hashSession(sessionId),
-        email: body.email,
+        userid: await service.getObjectID(body.email),
         expiresAt: expiresAt
       });
       if (result) {
