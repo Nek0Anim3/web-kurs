@@ -1,6 +1,6 @@
-import { type RegisterForm, AuthResponse, type LoginForm } from "@webserver-kurs/contracts";
+import { type RegisterForm, AuthResponse, type LoginForm, UserDocument } from "@webserver-kurs/contracts";
 import { hash, verify } from "argon2";
-import { randomUUID } from "crypto";
+import { randomUUID, type UUID } from "crypto";
 import { string, z } from "zod";
 import { RegisterCollection } from "../infra/database.repository";
 import { MongoAPIError, MongoServerError } from "mongodb";
@@ -9,8 +9,14 @@ export class AuthService {
     async register(data: RegisterForm): Promise<AuthResponse> {
         data.password = await hash(data.password);
         console.log(`(RegisterService) pushing to DB`);
+        let user: UserDocument = {
+            username: data.username,
+            email: data.email,
+            password: data.password,
+            role: 'user'
+        }
         try {
-            await RegisterCollection.insertOne(data);
+            await RegisterCollection.insertOne(user);
         }
         catch (error) {
             if (error instanceof MongoServerError && error.code === 11000) {
@@ -26,7 +32,7 @@ export class AuthService {
             }
         }
         return {
-            username: data.username,
+            username: user.username,
             success: true,
             status: 'OK'
         }
@@ -42,5 +48,9 @@ export class AuthService {
             return {success: false, status: 'VALIDATION_ERROR'};
         }
         return {username: user.username, success: true, status: 'OK'};
+    }
+
+    async saveSessionUUID(uuid: UUID) {
+        
     }
 }

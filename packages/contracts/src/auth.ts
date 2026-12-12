@@ -20,6 +20,10 @@ export const Email = z.email("incorrect mail").trim().toLowerCase();
 export const Password = z.string().min(8).max(64);
 
 export const RegisterForm = z.object({username: Username, email: Email, password: Password}).strict();
+//for db additional field
+export const UserDocument = RegisterForm.extend({role: z.enum(['user', 'admin']).default('user')});
+
+
 export const AuthResponse = z.union([
     z.object({username: Username}),
     z.object({success: z.boolean(), status: HTTPErrorCodeSchema}) //maybe some other codes will be later
@@ -30,3 +34,4 @@ export const LoginForm = z.object({email: Email, password: Password}).strict();
 export type RegisterForm = z.input<typeof RegisterForm>;
 export type AuthResponse = z.input<typeof AuthResponse>;
 export type LoginForm = z.input<typeof LoginForm>;
+export type UserDocument = z.infer<typeof UserDocument>;
