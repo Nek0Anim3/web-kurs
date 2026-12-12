@@ -1,4 +1,4 @@
-import {email, success, uuid, z} from 'zod'
+import {date, email, string, success, uuid, z} from 'zod'
 
 export type HTTPStatusCode = 200 | 201 | 400 | 401 | 403 | 404 | 409 | 500;
 //error codes enum
@@ -23,6 +23,8 @@ export const RegisterForm = z.object({username: Username, email: Email, password
 //for db additional field
 export const UserDocument = RegisterForm.extend({role: z.enum(['user', 'admin']).default('user')});
 
+//session schema for db/server
+export const SessionSchema = z.object({_id: z.string().max(64), expiresAt: z.date()});
 
 export const AuthResponse = z.union([
     z.object({username: Username}),
@@ -35,3 +37,4 @@ export type RegisterForm = z.input<typeof RegisterForm>;
 export type AuthResponse = z.input<typeof AuthResponse>;
 export type LoginForm = z.input<typeof LoginForm>;
 export type UserDocument = z.infer<typeof UserDocument>;
+export type SessionSchema = z.infer<typeof SessionSchema>;

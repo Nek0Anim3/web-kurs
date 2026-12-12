@@ -30,9 +30,8 @@ export default function HomePage() {
     }
   }
 
-  // 3. Обработчик выхода
   async function handleLogout() {
-    await fetch('/auth/logout', {
+    await fetch('/api/auth/logout', {
       method: 'POST',
       credentials: 'include',
     });

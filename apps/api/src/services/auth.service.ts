@@ -1,8 +1,8 @@
-import { type RegisterForm, AuthResponse, type LoginForm, UserDocument } from "@webserver-kurs/contracts";
+import { type RegisterForm, AuthResponse, type LoginForm, UserDocument, SessionSchema } from "@webserver-kurs/contracts";
 import { hash, verify } from "argon2";
 import { randomUUID, type UUID } from "crypto";
 import { string, z } from "zod";
-import { RegisterCollection } from "../infra/database.repository";
+import { RegisterCollection, SessionCollection } from "../infra/database.repository";
 import { MongoAPIError, MongoServerError } from "mongodb";
 
 export class AuthService {
@@ -50,7 +50,16 @@ export class AuthService {
         return {username: user.username, success: true, status: 'OK'};
     }
 
-    async saveSessionUUID(uuid: UUID) {
-        
+    async saveSessionUUID(savedata: SessionSchema) {
+        try {
+            await SessionCollection.insertOne(savedata);
+        }
+        catch (error) {
+            if (error instanceof MongoServerError && error.code === 11000) {
+                console.log("Failed to add user, this HASH??? already exists");    
+            }
+            return false;
+        }
+        return true;
     }
 }

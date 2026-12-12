@@ -1,9 +1,16 @@
 import { Hono } from 'hono';
+import { setCookie } from 'hono/cookie';
 import { czValidator } from '../util/validatorwrap';
-import { CreateItemBody, ItemListResponse, ItemParams, ItemResponse, RegisterForm, AuthResponse, LoginForm } from '@webserver-kurs/contracts';
-import type { ItemService } from '../services/items.service';
+import { RegisterForm, AuthResponse, LoginForm } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
+import { createHash } from 'node:crypto';
 
+const SESSION_TTL = 60 * 60 * 24 * 7;
+
+//util func for hashing
+function hashSession(session: string): string {
+  return createHash('sha256').update(session).digest('hex');
+}
 
 export const registerRoutes = (service: AuthService) =>
   new Hono()
@@ -21,5 +28,20 @@ export const registerRoutes = (service: AuthService) =>
       if ('success' in user && !user.success) {
         return c.json(AuthResponse.parse(user), 409);
       }
+
+      //cookie session token
+      const sessionId = crypto.randomUUID()
+      setCookie(c, 'session_id', sessionId, {
+        path: '/',
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'Lax',
+        maxAge: SESSION_TTL
+      })
+      const expiresAt = new Date(Date.now() + SESSION_TTL * 1000);
+      await service.saveSessionUUID({
+        _id: hashSession(sessionId),
+        expiresAt: expiresAt
+      });
       return c.json(AuthResponse.parse(user), 200);
     });
