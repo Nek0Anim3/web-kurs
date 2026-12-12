@@ -3,12 +3,17 @@
 import { AuthResponse } from '@webserver-kurs/contracts';
 import { useState, useEffect } from 'react';
 import styles from './page.module.css';
+import { ZodEnum } from 'zod';
+
+type User = {
+  username: string;
+  role?: string;
+};
 
 export default function HomePage() {
-  // Храним ник текущего пользователя (null = не залогинен)
-  const [username, setUsername] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // 2. Обработчик формы логина
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -16,7 +21,7 @@ export default function HomePage() {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      credentials: 'include', // Обязательно, чтобы браузер принял Set-Cookie от Hono
+      credentials: 'include',
       body: JSON.stringify({
         email: formData.get('email'),
         password: formData.get('password'),
@@ -25,8 +30,8 @@ export default function HomePage() {
 
     const data: AuthResponse = await res.json();
 
-    if ('username' in data) {
-      setUsername(data.username);
+    if ('username' in data && data.username) {
+      setUser({username: data.username, role: data.role})
     }
   }
 
@@ -35,29 +40,55 @@ export default function HomePage() {
       method: 'POST',
       credentials: 'include',
     });
-    setUsername(null);
+    setUser(null);
   }
 
+  useEffect(() => {
+      const checkAuth = async () => {
+        try {
+          const res = await fetch('/api/auth/me'); 
+
+          if (res.ok) {
+            const data: AuthResponse = await res.json();
+            console.log(`(Client NextJS) ${data}`)
+            if ('username' in data && data.username) {
+              setUser({username: data.username, role: data.role})
+            } 
+            else setUser(null);
+          } else {
+            setUser(null);
+          }
+        } catch (error) {
+          setUser(null);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      checkAuth();
+  }, []);
+  if (isLoading) return <main className={styles.skeleton} aria-busy="true"><h2>Loading...</h2></main>;
   return (
     <main>
-      <body>
-        <div className={styles.nickname}>{username ? (
+      {user?.username ? (
+        <div className={styles.nickname}>
           <div className={styles.nickbox}>
-            <span>Hello, <b>{username}</b>!</span>
-            <button onClick={handleLogout}>Logout</button>
-          </div>) : (<span>Log in:</span>)}
+            <span>Hello, <b>{user.username}</b>!</span>
+            <button type="button" onClick={handleLogout}>Logout</button>
+          </div>
         </div>
-
-        {!username && (
-        <form className={styles.form} onSubmit={handleLogin}>
-          <input className={styles.inputfield} name="email" type="email" placeholder="Email" required />
-          <input className={styles.inputfield} name="password" type="password" placeholder="Password" required />
-          <button className={styles.button} type="submit">Log In</button>
-        </form>
+      ) : (
+        <>
+          <div className={styles.nickname}>
+            <span>Log in:</span>
+          </div>
+          <form className={styles.form} onSubmit={handleLogin}>
+            <input className={styles.inputfield} name="email" type="email" placeholder="Email" required />
+            <input className={styles.inputfield} name="password" type="password" placeholder="Password" required />
+            <button className={styles.button} type="submit">Log In</button>
+          </form>
+        </>
       )}
-      </body>
-
-
     </main>
   );
 }

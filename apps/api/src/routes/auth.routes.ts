@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import { setCookie } from 'hono/cookie';
+import { deleteCookie, setCookie } from 'hono/cookie';
 import { czValidator } from '../util/validatorwrap';
-import { RegisterForm, AuthResponse, LoginForm } from '@webserver-kurs/contracts';
+import { RegisterForm, AuthResponse, LoginForm, SessionCookieSchema } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
 import { createHash } from 'node:crypto';
 
@@ -31,17 +31,33 @@ export const registerRoutes = (service: AuthService) =>
 
       //cookie session token
       const sessionId = crypto.randomUUID()
-      setCookie(c, 'session_id', sessionId, {
-        path: '/',
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'Lax',
-        maxAge: SESSION_TTL
-      })
       const expiresAt = new Date(Date.now() + SESSION_TTL * 1000);
-      await service.saveSessionUUID({
+      let result = await service.saveSessionUUID({
         _id: hashSession(sessionId),
+        email: body.email,
         expiresAt: expiresAt
       });
+      if (result) {
+        setCookie(c, 'session_id', sessionId, {
+          path: '/',
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'Lax',
+          maxAge: SESSION_TTL
+        })
+      }
+
+
       return c.json(AuthResponse.parse(user), 200);
-    });
+    })
+    .get('/me', czValidator('cookie', SessionCookieSchema), async (c) => {
+      const { session_id } = c.req.valid('cookie');
+      const hashedId = hashSession(session_id);
+      const result: AuthResponse = await service.getMe(hashedId);
+      if ('success' in result && !result.success) {
+        deleteCookie(c, 'session_id', { path: '/' });
+        return c.json(AuthResponse.parse(result), 401);
+      }
+      console.log("(Auth ME) Success validation of session token!!!")
+      return c.json(AuthResponse.parse(result), 200);
+    })

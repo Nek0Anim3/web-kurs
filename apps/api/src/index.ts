@@ -1,7 +1,6 @@
 import { serve } from '@hono/node-server';
 import { env } from './env';
 import { buildApp } from './app';
-import { ItemService } from './services/items.service';
 import { AuthService } from './services/auth.service';
 
 //Dependency inj.. BUILD HERE!!!

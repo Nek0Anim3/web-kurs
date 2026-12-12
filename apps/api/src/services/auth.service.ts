@@ -33,6 +33,7 @@ export class AuthService {
         }
         return {
             username: user.username,
+            role: user.role,
             success: true,
             status: 'OK'
         }
@@ -47,7 +48,7 @@ export class AuthService {
         if (!ver) {
             return {success: false, status: 'VALIDATION_ERROR'};
         }
-        return {username: user.username, success: true, status: 'OK'};
+        return {username: user.username, role: user.role, success: true, status: 'OK'};
     }
 
     async saveSessionUUID(savedata: SessionSchema) {
@@ -56,10 +57,33 @@ export class AuthService {
         }
         catch (error) {
             if (error instanceof MongoServerError && error.code === 11000) {
-                console.log("Failed to add user, this HASH??? already exists");    
+                console.log("Failed to add token. Already exists, and hasn't expired yet!");    
             }
             return false;
         }
         return true;
+    }
+    async getMe(hashedId: string): Promise<AuthResponse> {
+        let sessionUser = await SessionCollection.findOne({_id: hashedId});
+        if (!sessionUser) {
+            return {
+                success: false,
+                status: 'NOTFOUND'
+            }
+        }
+        let userData = await RegisterCollection.findOne({email: sessionUser.email});
+        if (!userData) {
+            return {
+                success: false,
+                status: 'NOTFOUND'
+            }
+        } 
+        //data to user
+        return {
+            username: userData.username,
+            role: userData.role,
+            success: true,
+            status: 'OK'
+        } 
     }
 }
