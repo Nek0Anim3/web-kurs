@@ -1,9 +1,7 @@
 import { type RegisterForm, AuthResponse, type LoginForm, UserDocument, SessionSchema } from "@webserver-kurs/contracts";
 import { hash, verify } from "argon2";
-import { randomUUID, type UUID } from "crypto";
-import { string, z } from "zod";
 import { RegisterCollection, SessionCollection } from "../infra/database.repository";
-import { MongoAPIError, MongoServerError } from "mongodb";
+import { MongoServerError } from "mongodb";
 
 export class AuthService {
     async register(data: RegisterForm): Promise<AuthResponse> {
@@ -85,5 +83,14 @@ export class AuthService {
             success: true,
             status: 'OK'
         } 
+    }
+    async logout(hashedId: string) {
+        try {
+            await SessionCollection.deleteOne({_id: hashedId});
+            return true;
+        }
+        catch (error) {
+            return false;
+        }
     }
 }

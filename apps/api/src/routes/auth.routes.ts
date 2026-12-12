@@ -61,3 +61,15 @@ export const registerRoutes = (service: AuthService) =>
       console.log("(Auth ME) Success validation of session token!!!")
       return c.json(AuthResponse.parse(result), 200);
     })
+    .post('/logout', czValidator('cookie', SessionCookieSchema), async (c) =>{
+      const { session_id } = c.req.valid('cookie');
+      const hashedId = hashSession(session_id);
+      const result: AuthResponse = await service.getMe(hashedId);
+      if ('success' in result && result.success) {
+        deleteCookie(c, 'session_id', { path: '/' });
+        await service.logout(hashedId);
+        console.log("(Auth Logout) User logged out")
+        return c.json({status: true}, 200);
+      }
+      return c.json({status: false}, 400);
+    }) 
