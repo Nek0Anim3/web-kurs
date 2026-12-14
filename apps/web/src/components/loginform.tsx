@@ -35,15 +35,15 @@ export default function LoginForm() {
     const [state, formAction, isPending] = useActionState(loginAction,undefined);
 
     return(
-        <Box sx={{minHeight: '100vh', display: "flex", alignItems: "center", justifyContent: "center", p: 2}}>
+        <Box sx={{minHeight: '100vh', display: "flex", alignItems: "center", justifyContent: "center", p: 2, flexDirection: "column"}}>
             {isLogin ? (<Typography>Login</Typography>) : (<Typography>Register</Typography>)}
             
             <Paper sx={{maxWidth: 400, mx: 'auto', maxHeight: 700, width: '100%', height: '100%'}}>
 
-                <Stack sx={{maxWidth: 350, mx: 'auto', padding: '30px'}} spacing={1.5}>
+                <Stack component="form" action={formAction} sx={{maxWidth: 350, mx: 'auto', padding: '30px'}} spacing={1.5}>
                     {isLogin ? (
                     <>
-                        <form action={formAction}>
+                        
                             <TextField name="email" variant="outlined" 
                             type="email" label="Email" 
                             onChange={changeEmail} value={email}></TextField>
@@ -52,10 +52,9 @@ export default function LoginForm() {
                             onChange={changePassword} value={password}></TextField>
                             <Button type="submit" variant="contained">Log In</Button>
                             <Link component="button" type="button" variant="body1" underline="hover" onClick={changeToLogin}>Sign Up</Link>
-                        </form>
                     </>) : 
                     (<>
-                        <form action={formAction}>
+         
                             <TextField name="username" 
                             variant="outlined" 
                             type="text" label="Username" onChange={changeUsername} value={username}></TextField>
@@ -71,7 +70,7 @@ export default function LoginForm() {
 
                             <Button variant="contained" type="submit" disabled={isPending}>{isPending ? "Wait..." : "Sign Up"}</Button>
                             <Link component="button" type="button" variant="body1" underline="hover" onClick={changeToLogin}>Log In</Link>
-                        </form>
+           
                         
 
                     </>)}

@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/auth"
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 export default async function AdminPage() {
@@ -8,7 +9,8 @@ export default async function AdminPage() {
     return(
         <main>
             
-            <h1>This is a LOGIN page</h1>
+            <h1>This is an ADMIN page</h1>
+
         </main>
     )
 
