@@ -24,6 +24,7 @@ export const registerRoutes = (service: AuthService) =>
       return c.json(AuthResponse.parse(user), 200);
     })
     .post('/login', czValidator('json', LoginForm), async (c) => {
+      console.log("GOT FORM: " + c.req.json)
       const body = c.req.valid('json');
       const user: AuthResponse = await service.login(body);
       if ('success' in user && !user.success) {

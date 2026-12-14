@@ -1,6 +1,7 @@
 'use client'
+import { loginAction } from "@/app/login/actions";
 import { Box, Button, Container, Link, Paper, Stack, TextField, Typography } from "@mui/material"
-import { useState } from "react"
+import { startTransition, useActionState, useState } from "react"
 
 export default function LoginForm() {
     const [username, setUsername] = useState<string>('');
@@ -24,28 +25,54 @@ export default function LoginForm() {
 
     const changeToLogin = () => {
         setLoginPage(!isLogin);
+        setEmail('')
+        setPassword('')
+        setPassword2('')
+        setUsername('')
     }
+
+
+    const [state, formAction, isPending] = useActionState(loginAction,undefined);
+
     return(
         <Box sx={{minHeight: '100vh', display: "flex", alignItems: "center", justifyContent: "center", p: 2}}>
             {isLogin ? (<Typography>Login</Typography>) : (<Typography>Register</Typography>)}
             
             <Paper sx={{maxWidth: 400, mx: 'auto', maxHeight: 700, width: '100%', height: '100%'}}>
-                <Stack component="form" sx={{maxWidth: 350, mx: 'auto', padding: '30px'}} spacing={1.5}>
+
+                <Stack sx={{maxWidth: 350, mx: 'auto', padding: '30px'}} spacing={1.5}>
                     {isLogin ? (
                     <>
-                        <TextField variant="outlined" type="email" label="Email" onChange={changeEmail}></TextField>
-                        <TextField variant="outlined" type="password" label="Password" onChange={changePassword}></TextField>
-                        <Button variant="contained">Log In</Button>
-                        <Link component="button" variant="body1" underline="hover" onClick={changeToLogin}>Sign Up</Link>
+                        <form action={formAction}>
+                            <TextField name="email" variant="outlined" 
+                            type="email" label="Email" 
+                            onChange={changeEmail} value={email}></TextField>
+                            <TextField name="password" variant="outlined" 
+                            type="password" label="Password" 
+                            onChange={changePassword} value={password}></TextField>
+                            <Button type="submit" variant="contained">Log In</Button>
+                            <Link component="button" type="button" variant="body1" underline="hover" onClick={changeToLogin}>Sign Up</Link>
+                        </form>
                     </>) : 
                     (<>
-                        <TextField variant="outlined" type="text" label="Username" onChange={changeUsername}></TextField>
-                        <TextField variant="outlined" type="email" label="Email" onChange={changeEmail}></TextField>
-                        <TextField variant="outlined" type="password" label="Password" onChange={changePassword}></TextField>
-                        <TextField variant="outlined" type="password" label="Confirm Password" onChange={changePassword2}></TextField>
+                        <form action={formAction}>
+                            <TextField name="username" 
+                            variant="outlined" 
+                            type="text" label="Username" onChange={changeUsername} value={username}></TextField>
+                            <TextField name="email" 
+                            variant="outlined" 
+                            type="email" label="Email" onChange={changeEmail} value={email}></TextField>
+                            <TextField name="password" 
+                            variant="outlined" 
+                            type="password" 
+                            label="Password" onChange={changePassword} value={password}></TextField>
+                            
+                            <TextField variant="outlined" type="password" label="Confirm Password" onChange={changePassword2}></TextField>
 
-                        <Button variant="contained">Register</Button>
-                        <Link component="button" variant="body1" underline="hover" onClick={changeToLogin}>Log In</Link>
+                            <Button variant="contained" type="submit" disabled={isPending}>{isPending ? "Wait..." : "Sign Up"}</Button>
+                            <Link component="button" type="button" variant="body1" underline="hover" onClick={changeToLogin}>Log In</Link>
+                        </form>
+                        
 
                     </>)}
                 </Stack>

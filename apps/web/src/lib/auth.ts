@@ -10,7 +10,7 @@ export const getCurrentUser = cache(async () => {
     if (!sessId) return null; //no cookie :(
 
     try {
-        const res = await fetch(`${API_URL}/auth/me`, {
+        const res = await fetch(`${API_URL}/api/auth/me`, {
             headers: { cookie: `session_id=${sessId}`},
             cache: 'no-store'
         });
