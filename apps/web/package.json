@@ -9,11 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "@webserver-kurs/contracts": "workspace:*",
+    "hono": "catalog:",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@webserver-kurs/contracts": "workspace:*",
-    "hono": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
