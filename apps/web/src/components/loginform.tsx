@@ -1,5 +1,5 @@
 'use client'
-import { loginAction } from "@/app/login/actions";
+import { loginAction, registerAction } from "@/app/login/actions";
 import { Box, Button, Container, Link, Paper, Stack, TextField, Typography } from "@mui/material"
 import { startTransition, useActionState, useState } from "react"
 
@@ -33,6 +33,7 @@ export default function LoginForm() {
 
 
     const [state, formAction, isPending] = useActionState(loginAction,undefined);
+    const [stateReg, formRegAction, isPendingReg] = useActionState(registerAction, undefined);
 
     return(
         <Box sx={{minHeight: '100vh', display: "flex", alignItems: "center", justifyContent: "center", p: 2, flexDirection: "column"}}>
@@ -40,10 +41,9 @@ export default function LoginForm() {
             
             <Paper sx={{maxWidth: 400, mx: 'auto', maxHeight: 700, width: '100%', height: '100%'}}>
 
-                <Stack component="form" action={formAction} sx={{maxWidth: 350, mx: 'auto', padding: '30px'}} spacing={1.5}>
+                <Stack component="form" action={isLogin ? formAction : formRegAction} sx={{maxWidth: 350, mx: 'auto', padding: '30px'}} spacing={1.5}>
                     {isLogin ? (
                     <>
-                        
                             <TextField name="email" variant="outlined" 
                             type="email" label="Email" 
                             onChange={changeEmail} value={email}></TextField>
@@ -54,7 +54,6 @@ export default function LoginForm() {
                             <Link component="button" type="button" variant="body1" underline="hover" onClick={changeToLogin}>Sign Up</Link>
                     </>) : 
                     (<>
-         
                             <TextField name="username" 
                             variant="outlined" 
                             type="text" label="Username" onChange={changeUsername} value={username}></TextField>
