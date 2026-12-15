@@ -18,7 +18,7 @@ export type HTTPErrorCode = z.infer<typeof HTTPErrorCodeSchema>;
 
 export const Username = z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_]+$/, 'Only letters, nums, underscore');
 export const Email = z.email("incorrect mail").trim().toLowerCase();
-export const Password = z.string().min(8).max(64);
+export const Password = z.string().min(8).max(64).trim();
 
 export const RegisterForm = z.object({username: Username, email: Email, password: Password}).strict();
 //for db additional field
