@@ -1,5 +1,5 @@
 import { RegisterForm, UserDocument } from "@webserver-kurs/contracts";
-import {ItemSchema, SessionSchema, type ItemObject} from '../util/dbschema'
+import {ItemSchema, SessionSchema, type ItemObject, type ItemObjectDB} from '../util/dbschema'
 import { MongoClient } from "mongodb";
 import {z} from 'zod'
 
@@ -15,7 +15,7 @@ const db = client.db('wishlistapp');
 
 export const SessionCollection = db.collection<SessionSchema>('sessions');
 export const RegisterCollection = db.collection<UserDocument>('registers');
-export const ItemCollection = db.collection<ItemObject>('wishlists');
+export const ItemCollection = db.collection<ItemObjectDB>('wishlists');
 //unique mail for each doc.. E11000 catch
 await RegisterCollection.createIndex({ email: 1 }, { unique: true });  
 

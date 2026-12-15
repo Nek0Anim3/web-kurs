@@ -2,6 +2,9 @@
 import { cookies } from "next/headers"
 import {redirect} from "next/navigation"
 import { API_URL } from "../../../next.config";
+import { UserDocument, UserIDSchema } from "@webserver-kurs/contracts";
+import { ItemClientObject, ItemClientSchema, ItemSchema } from "../../../../api/src/util/dbschema";
+import { revalidatePath } from "next/cache";
 
 export async function logoutAction() {
     const cookieStore = await cookies();
@@ -19,4 +22,25 @@ export async function logoutAction() {
 
     cookieStore.delete('session_id');
     redirect('/')
+}
+
+export async function addItemAction(formData: FormData) {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get('session_id');
+    const parsed = ItemSchema.safeParse({itemname: String(formData.get('itemname')), price: Number(formData.get('price'))})
+    
+    if (!sessionCookie) return { error: 'Not authorized' };
+    if (!parsed) return {error: 'Data validation error'};
+    const res = await fetch(`${API_URL}/api/items`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionCookie.value}`,  
+    },
+    body: JSON.stringify(parsed.data),              
+    cache: 'no-store',
+    });
+    if (!res.ok) return { error: 'Could not add item' };
+    console.log("SUCCESS ADDED DATA >> CHECK DB")
+    revalidatePath('/wishlist');
 }

@@ -1,5 +1,6 @@
 import {z} from 'zod'
 import { ObjectId } from 'mongodb';
+import { ItemResponse } from '@webserver-kurs/contracts';
 //session schema for db/server
 export const SessionSchema = z.object({_id: z.string().max(64), userid: z.instanceof(ObjectId), expiresAt: z.date()});
 export const SessionCookieSchema = z.object({session_id: z.uuid(),});
@@ -7,11 +8,11 @@ export const SessionCookieSchema = z.object({session_id: z.uuid(),});
 export type SessionSchema = z.infer<typeof SessionSchema>;
 export type SessionCookie = z.infer<typeof SessionCookieSchema>;
 
-
 export const ItemName = z.string().min(1).max(255);
 export const ItemPrice = z.number();
-export const ItemSchema = z.object({itemname: ItemName, price: ItemPrice, ownerid: z.string()});
+export const ItemSchema = z.object({itemname: ItemName, price: ItemPrice}).strict();
+export const ItemSchemaDB = z.object({itemname: ItemName, price: ItemPrice, ownerid: z.string()});
 export type ItemObject = z.infer<typeof ItemSchema>;
-
-export const ItemClientSchema = z.object({_id: z.string(), itemname: ItemName, price: ItemPrice});
+export type ItemObjectDB = z.infer<typeof ItemSchemaDB>;
+export const ItemClientSchema = z.object({id: z.string(), itemname: ItemName, price: ItemPrice});
 export type ItemClientObject = z.infer<typeof ItemClientSchema>;

@@ -1,14 +1,15 @@
 'use client'
 
-import { Box, Button, Card, CardContent, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, IconButton, Typography } from "@mui/material";
+import DeleteIcon from '@mui/icons-material/Delete';
 
 type WishlistCardProps = {
     id: string,
-    title: string,
+    itemname: string,
     price: number
 }
 
-export default function WishlistCard({id, title, price}: WishlistCardProps) {
+export default function WishlistCard({id, itemname, price}: WishlistCardProps) {
     return(
         <Card
           variant="outlined"
@@ -18,13 +19,13 @@ export default function WishlistCard({id, title, price}: WishlistCardProps) {
         >
           <CardContent sx={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
             <Box>
-                <Typography variant="h6">{title}</Typography>
+                <Typography variant="h6">{itemname}</Typography>
                 <Typography variant="body2" color="text.secondary">
                 {price} UAH
                 </Typography>
             </Box>
 
-            <Button variant="outlined">RM</Button>
+            <IconButton color="error"><DeleteIcon></DeleteIcon></IconButton>
           </CardContent>
           
         </Card>

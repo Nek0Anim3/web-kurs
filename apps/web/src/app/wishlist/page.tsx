@@ -3,14 +3,28 @@ import WishlistCard from "@/components/wishlistcard";
 import { getCurrentUser } from "@/lib/auth";
 import { Box, Button, Stack } from "@mui/material";
 import { redirect } from "next/navigation";
+import { addItemAction } from "./actions";
+import WishlistList from "@/components/wishlistmap";
+
 
 export default async function WishlistPage() {
     const user = await getCurrentUser();
     
+    //const [state, formAction, isPending] = useActionState(addItemAction,undefined);
+
     if (!user) {
         redirect('/login');
     }
     
+    const itemsList = [
+        {id: "1", itemname: "Bass Amp", price: 9343},
+        {id: "2", itemname: "Israel Flag", price: 211},
+        {id: "3", itemname: "Президент виктор янукович", price: 0},
+        {id: "4", itemname: "Футболка с потужным", price: 800},
+        {id: "5", itemname: "Everlasting Summer: Bright Side в виде пластинки", price: 2199}
+    
+    ]
+
     return(
         <main>
             <PageHeader username={user.username}/>
@@ -22,17 +36,7 @@ export default async function WishlistPage() {
                 pt: 6,
                 pb: 4,
             }}>
-                <Stack>
-                    <Stack direction="row" spacing={1} sx={{justifyContent: "flex-end", pb: 1}}>
-                        <Button variant="contained" color="success">+</Button>
-                    </Stack>
-
-                    <Stack spacing={1.5} sx={{border: 1, borderRadius: '12px', width: '150vh', padding: '16px', borderColor: 'divider'}}>
-                        <WishlistCard id="1" title="Placeholder Text" price={1010}></WishlistCard>
-                        <WishlistCard id="1" title="Placeholder Text" price={1010}></WishlistCard>
-                        <WishlistCard id="1" title="Placeholder Text" price={1010}></WishlistCard>
-                    </Stack>
-                </Stack>
+            <WishlistList items={itemsList}></WishlistList>
 
             </Box>            
 

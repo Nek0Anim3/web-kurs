@@ -3,7 +3,7 @@ import { zValidator } from '@hono/zod-validator';
 import { CreateItemBody, ItemListResponse, ItemParams, ItemResponse } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
 import { czValidator } from '../util/validatorwrap';
-import { ItemSchema, SessionCookieSchema } from '../util/dbschema';
+import { ItemClientSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
 import { hashSession } from './auth.routes';
 import type { ItemService } from '../services/items.service';
 import { error } from 'console';
