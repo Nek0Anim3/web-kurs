@@ -1,5 +1,6 @@
 'use client'
 
+import { logoutAction } from "@/app/wishlist/actions";
 import { Box, Button, Menu, MenuItem, Typography } from "@mui/material"
 import { useState } from "react";
 
@@ -70,7 +71,7 @@ export default function PageHeader({username}: PageHeaderProps) {
                         horizontal: 'right',
                         }}
                     >
-                        <MenuItem onClick={handleAction}>
+                        <MenuItem onClick={logoutAction}>
                         <Button variant="contained" color="error" size="small" fullWidth>
                             Log Out
                         </Button>
