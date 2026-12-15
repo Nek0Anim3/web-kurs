@@ -8,9 +8,7 @@ export default async function AdminPage() {
     if (user.role !== 'admin') redirect('/wishlist');
     return(
         <main>
-            
             <h1>This is an ADMIN page</h1>
-
         </main>
     )
 
