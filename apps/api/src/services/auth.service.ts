@@ -105,9 +105,10 @@ export class AuthService {
         }
     }
 
-    async validateCookie(tokenHash: string): Promise<ObjectId | null> {
+    async getUserIDbyCookie(tokenHash: string): Promise<string | null> {
         const user = await SessionCollection.findOne({_id: tokenHash});
         if (!user) return null;
-        return user.userid;
+        
+        return user.userid.toString();
     }
 }

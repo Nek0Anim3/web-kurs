@@ -2,10 +2,12 @@ import { Hono } from 'hono';
 import { NotFoundError, type ItemService } from './services/items.service';
 import { registerRoutes } from './routes/auth.routes';
 import type { AuthService } from './services/auth.service';
+import { itemRoutes } from './routes/items.routes';
 
-export function buildApp(deps: { registerService: AuthService }) {
+export function buildApp(deps: { registerService: AuthService, itemService: ItemService }) {
   const app = new Hono().basePath('/api')
   .route('/auth', registerRoutes(deps.registerService))
+  .route('/items', itemRoutes(deps.registerService, deps.itemService))
 
   app.onError((err, c) => {
     if (err instanceof NotFoundError) {

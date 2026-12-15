@@ -39,6 +39,9 @@ export const AuthResponse = z.discriminatedUnion('success', [
   }),
 ]);
 
+export const UserIDSchema = z.object({userid: string})
+export type UserIDType = z.infer<typeof UserIDSchema>;
+
 export const LoginForm = z.object({email: Email, password: Password}).strict(); 
 
 export type RegisterForm = z.input<typeof RegisterForm>;

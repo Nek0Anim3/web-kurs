@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { deleteCookie, setCookie } from 'hono/cookie';
 import { czValidator } from '../util/validatorwrap';
-import { RegisterForm, AuthResponse, LoginForm } from '@webserver-kurs/contracts';
+import { RegisterForm, AuthResponse, LoginForm, UserIDSchema } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
 import { createHash } from 'node:crypto';
 import { SessionCookieSchema } from '../util/dbschema';
@@ -9,7 +9,7 @@ import { SessionCookieSchema } from '../util/dbschema';
 const SESSION_TTL = 60 * 60 * 24 * 7;
 
 //util func for hashing
-function hashSession(session: string): string {
+export function hashSession(session: string): string {
   return createHash('sha256').update(session).digest('hex');
 }
 
@@ -75,3 +75,15 @@ export const registerRoutes = (service: AuthService) =>
       }
       return c.json({status: false}, 400);
     }) 
+    .get('/getuser', czValidator('cookie', SessionCookieSchema), async (c) => {
+      const { session_id } = c.req.valid('cookie');
+      const hashedId = hashSession(session_id);
+      const userid = await service.getUserIDbyCookie(hashedId);
+
+      if (userid) {
+        return c.json(UserIDSchema.parse({userid: userid}));
+      }
+      else {
+        return c.json({userid: null})
+      }
+    })
