@@ -1,11 +1,12 @@
 'use client'
 
-import { startTransition, useOptimistic } from "react";
+import React, { useOptimistic, useState } from "react";
 import { ItemClientObject, ItemObject } from "../../../api/src/util/dbschema";
 import { addItemAction } from "@/app/wishlist/actions";
-import { Button, IconButton, Stack } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
 import WishlistCard from "./wishlistcard";
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import AddWishDialog from "./wishdialog";
 
 type Item = ItemClientObject & {pending?: boolean};
 type OptimisticAction = | {type: 'add'; item: Item} | {type: 'remove'; id: string};
@@ -27,27 +28,28 @@ export default function WishlistList({items}: {items: ItemClientObject[]}
         await addItemAction(formData);
     }
 
-    // function sendTestData() {
-    //     const data = new FormData();
-    //     data.append("itemname", "Intrinsic");
-    //     data.append("price", "100");
-    //     startTransition(async () => {
-    //         setOptimisticEnabled(!optimisticEnabled);
-    //         await add(data);
-    //     })
-    // }
-
+    const [open, setOpen] = useState(false);
 
     return (
-        <Stack>
-            <Stack direction="row" spacing={1} sx={{justifyContent: "flex-end", pb: 1}}>
-                <Button variant="outlined" color="success" startIcon={<AddOutlinedIcon />}>Add Wish</Button>
+        <Box>
+            <Stack>
+                <Stack direction="row" spacing={1} sx={{justifyContent: "flex-end", pb: 1}}>
+                    <Button variant="outlined" color="success" startIcon={<AddOutlinedIcon />} onClick={() => setOpen(true)}>Add Wish</Button>
+                </Stack>
+                <Stack spacing={1.5} sx={{border: 1, borderRadius: '12px', width: '150vh', padding: '16px', borderColor: 'divider'}}>
+                    {optimisticItems.map((item) => (
+                        <WishlistCard key={item.id} {...item}/>
+                    ))}
+                </Stack>
             </Stack>
-            <Stack spacing={1.5} sx={{border: 1, borderRadius: '12px', width: '150vh', padding: '16px', borderColor: 'divider'}}>
-                {optimisticItems.map((item) => (
-                    <WishlistCard key={item.id} {...item}/>
-                ))}
-            </Stack>
-        </Stack>
+            <AddWishDialog
+                open={open}
+                onClose={() => setOpen(false)}
+                onAddWish={(newWish) => {
+                console.log('Added:', newWish);
+                }}
+            />
+        </Box>
+
     )
 }

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import WishlistList from "@/components/wishlistmap";
 import { API_URL } from "../../../next.config";
 import { cookies } from "next/headers";
-import { ItemClientList, ItemClientObject, ItemClientSchema } from "../../../../api/src/util/dbschema";
+import { ItemClientList, ItemClientObject } from "../../../../api/src/util/dbschema";
 
 export default async function WishlistPage() {
     const cookieStore = await cookies();
