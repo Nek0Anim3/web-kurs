@@ -16,3 +16,4 @@ export type ItemObject = z.infer<typeof ItemSchema>;
 export type ItemObjectDB = z.infer<typeof ItemSchemaDB>;
 export const ItemClientSchema = z.object({id: z.string(), itemname: ItemName, price: ItemPrice});
 export type ItemClientObject = z.infer<typeof ItemClientSchema>;
+export const ItemClientList = z.array(ItemClientSchema); 

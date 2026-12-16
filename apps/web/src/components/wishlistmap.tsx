@@ -10,7 +10,8 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 type Item = ItemClientObject & {pending?: boolean};
 type OptimisticAction = | {type: 'add'; item: Item} | {type: 'remove'; id: string};
 
-export default function WishlistList({items}: {items: ItemClientObject[]}) {
+export default function WishlistList({items}: {items: ItemClientObject[]} 
+) {
     const [optimisticItems, applyOptimistic] = useOptimistic(items, (current: Item[], action: OptimisticAction) => action.type === 'add' ? [...current, action.item] : current.filter((i) => i.id !== action.id))
 
     async function add(formData: FormData) {

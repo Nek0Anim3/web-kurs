@@ -1,12 +1,13 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { CreateItemBody, ItemListResponse, ItemParams, ItemResponse } from '@webserver-kurs/contracts';
+import { CreateItemBody, ItemListResponse, ItemParams, ItemResponse, UserIDSchema } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
 import { czValidator } from '../util/validatorwrap';
 import { ItemClientSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
 import { hashSession } from './auth.routes';
 import type { ItemService } from '../services/items.service';
 import { error } from 'console';
+import { json } from 'zod';
 
 export const itemRoutes = (service: AuthService, itemservice: ItemService) => 
     new Hono()
@@ -24,4 +25,15 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) =>
         })
         if (!result) return c.json({"success": false}, 409);
         return c.json({"success": true}, 200);
+    })
+    .get('/get', czValidator('cookie', SessionCookieSchema), async (c) => {
+        const sessionCookie = c.req.valid('cookie');
+        console.log(sessionCookie.session_id)
+        if (!sessionCookie) return c.json({"success": false}, 400);
+        const userid = await service.getUserIDbyCookie(hashSession(sessionCookie.session_id))
+        if (!userid) return c.json({"error": "Failed to find userid"}, 404)
+        console.log(`items/get: FOUND USERID: ${userid}`);
+        const itemArray = await itemservice.getAllItems(userid);
+        console.log(itemArray)
+        return c.json(itemArray, 200);
     })

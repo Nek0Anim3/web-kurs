@@ -10,5 +10,13 @@ export class ItemService {
       if (res) return true;
       else return false;
     }
-
+    async getAllItems(userid: string) {
+      const res = await ItemCollection.find({ownerid: userid}).toArray();
+      if (!res) return {};
+      return res.map((item) => ({
+        id: typeof item._id === 'string' ? item._id : item._id.toString(),
+        itemname: item.itemname,
+        price: item.price,
+      }));
+    }
 }
