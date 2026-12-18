@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import type { Item, ItemRepository } from '../services/items.service';
 //dont needdat
 // export class MemoryItemRepository implements ItemRepository {
 //   private items = new Map<string, Item>();

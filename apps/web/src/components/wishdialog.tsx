@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import {
   Button,
   TextField,
@@ -11,32 +10,35 @@ import {
   Stack,
   InputAdornment,
 } from '@mui/material';
+import { addItemAction } from '@/app/wishlist/actions';
+import { useActionState } from 'react';
 
 interface AddWishDialogProps {
   open: boolean;
   onClose: () => void;
-  onAddWish?: (wish: { itemname: string; price: string }) => void;
 }
 
 export default function AddWishDialog({
   open,
-  onClose,
-  onAddWish,
+  onClose
 }: AddWishDialogProps) {
     
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const itemname = String(formData.get('itemname') || '');
-    const price = String(formData.get('price') || '');
+  const [state, formAction, isPending] = useActionState(
+    async (prevState: { error?: string } | undefined, formData: FormData) => {
+      const result = await addItemAction(prevState, formData);
 
-    onAddWish?.({ itemname, price });
-    onClose();
-  };
+      if (!result?.error) {
+        onClose();
+      }
+
+      return result;
+    },
+    undefined
+  );
 
   return (
    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-        <form onSubmit={handleSubmit}>
+        <form action={formAction}>
             <DialogTitle>New Wish</DialogTitle>
             <DialogContent>
             <Stack spacing={2.5} sx={{ mt: 1 }}>
