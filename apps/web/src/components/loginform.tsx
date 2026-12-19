@@ -1,7 +1,7 @@
 'use client'
 import { loginAction, registerAction } from "@/app/login/actions";
-import { Box, Button, Container, Link, Paper, Stack, TextField, Typography } from "@mui/material"
-import { startTransition, useActionState, useState } from "react"
+import { Box, Button, Link, Paper, Stack, TextField, Typography } from "@mui/material"
+import { useActionState, useState } from "react"
 
 export default function LoginForm() {
     const [username, setUsername] = useState<string>('');

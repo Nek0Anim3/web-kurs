@@ -14,22 +14,19 @@ type OptimisticAction = | {type: 'add'; item: Item} | {type: 'remove'; id: strin
 export default function WishlistList({items}: {items: ItemClientObject[]} 
 ) {
     const [optimisticItems, applyOptimistic] = useOptimistic(items, (current: Item[], action: OptimisticAction) => action.type === 'add' ? [...current, action.item] : current.filter((i) => i.id !== action.id))
-
-    async function add(formData: FormData) {
+    const [open, setOpen] = useState(false);
+    async function sendAddData(formData: FormData) {
         applyOptimistic({
-          type: 'add',
-          item: {
+            type: 'add',
+            item: {
             id: `temp-${crypto.randomUUID()}`,
-            itemname: String(formData.get('title')),
+            itemname: String(formData.get('itemname')),
             price: Number(formData.get('price')),
             pending: true,
-          },
+            },
         });
-        await addItemAction(formData);
+        return await addItemAction(formData);
     }
-
-    const [open, setOpen] = useState(false);
-
     return (
         <Box>
             <Stack>
@@ -45,9 +42,7 @@ export default function WishlistList({items}: {items: ItemClientObject[]}
             <AddWishDialog
                 open={open}
                 onClose={() => setOpen(false)}
-                onAddWish={(newWish) => {
-                console.log('Added:', newWish);
-                }}
+                onAdd={sendAddData}
             />
         </Box>
 

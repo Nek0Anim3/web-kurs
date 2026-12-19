@@ -1,6 +1,6 @@
 import PageHeader from "@/components/pageheader";
 import { getCurrentUser } from "@/lib/auth";
-import { Box, Button, Stack } from "@mui/material";
+import { Box } from "@mui/material";
 import { redirect } from "next/navigation";
 import WishlistList from "@/components/wishlistmap";
 import { API_URL } from "../../../next.config";

@@ -2,14 +2,16 @@
 
 import { Box, Button, Card, CardContent, IconButton, Typography } from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 
 type WishlistCardProps = {
     id: string,
     itemname: string,
-    price: number
+    price: number,
+    pending?: boolean
 }
 
-export default function WishlistCard({id, itemname, price}: WishlistCardProps) {
+export default function WishlistCard({id, itemname, price, pending}: WishlistCardProps) {
     return(
         <Card
           variant="outlined"
@@ -24,8 +26,12 @@ export default function WishlistCard({id, itemname, price}: WishlistCardProps) {
                 {price} UAH
                 </Typography>
             </Box>
-
-            <IconButton color="error"><DeleteIcon></DeleteIcon></IconButton>
+            <div>
+                {pending ? <IconButton color="error" disabled><DeleteIcon/></IconButton> : <IconButton color="error"><DeleteIcon/></IconButton>}
+                {pending ? <IconButton color="primary" disabled><EditIcon/></IconButton> : <IconButton color="primary"><EditIcon/></IconButton>}
+            </div>
+            
+            
           </CardContent>
           
         </Card>

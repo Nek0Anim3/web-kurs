@@ -11,34 +11,35 @@ import {
   InputAdornment,
 } from '@mui/material';
 import { addItemAction } from '@/app/wishlist/actions';
-import { useActionState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 
 interface AddWishDialogProps {
   open: boolean;
   onClose: () => void;
+  onAdd: (formData: FormData) => Promise<unknown>;
 }
 
 export default function AddWishDialog({
   open,
-  onClose
+  onClose,
+  onAdd
 }: AddWishDialogProps) {
     
-  const [state, formAction, isPending] = useActionState(
-    async (prevState: { error?: string } | undefined, formData: FormData) => {
-      const result = await addItemAction(prevState, formData);
+  const [error, setError] = useState<string>();
+  function closeForm() {
+    setError(undefined);
+    onClose();
+  }
 
-      if (!result?.error) {
-        onClose();
-      }
-
-      return result;
-    },
-    undefined
-  );
-
+  function sendDataOptimistic(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    onClose();
+    startTransition(async () => {await onAdd(formData)});            
+  }
   return (
-   <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-        <form action={formAction}>
+   <Dialog open={open} onClose={closeForm} fullWidth maxWidth="xs">
+        <form onSubmit={sendDataOptimistic}>
             <DialogTitle>New Wish</DialogTitle>
             <DialogContent>
             <Stack spacing={2.5} sx={{ mt: 1 }}>

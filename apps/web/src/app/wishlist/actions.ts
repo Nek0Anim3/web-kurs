@@ -2,8 +2,7 @@
 import { cookies } from "next/headers"
 import {redirect} from "next/navigation"
 import { API_URL } from "../../../next.config";
-import { UserDocument, UserIDSchema } from "@webserver-kurs/contracts";
-import { ItemClientObject, ItemClientSchema, ItemSchema } from "../../../../api/src/util/dbschema";
+import { ItemSchema } from "../../../../api/src/util/dbschema";
 import { revalidatePath } from "next/cache";
 
 export async function logoutAction() {
@@ -24,7 +23,7 @@ export async function logoutAction() {
     redirect('/')
 }
 
-export async function addItemAction(_prev: {error?: string} | undefined, formData: FormData) {
+export async function addItemAction(formData: FormData) {
     const cookieStore = await cookies();
     const sessionCookie = cookieStore.get('session_id');
     console.log("addItemAction calling");
@@ -43,6 +42,5 @@ export async function addItemAction(_prev: {error?: string} | undefined, formDat
     cache: 'no-store',
     });
     if (!res.ok) return { error: 'Could not add item' };
-    console.log("SUCCESS ADDED DATA >> CHECK DB")
     revalidatePath('/wishlist');
 }
