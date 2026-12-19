@@ -1,6 +1,7 @@
 import type { CreateItemBody } from '@webserver-kurs/contracts';
 import type { ItemObject, ItemObjectDB } from '../util/dbschema';
 import { ItemCollection } from '../infra/database.repository';
+import { ObjectId } from 'mongodb';
 
 export class NotFoundError extends Error {}
 
@@ -18,5 +19,11 @@ export class ItemService {
         itemname: item.itemname,
         price: item.price,
       }));
+    }
+    async removeItem(id: string) {
+      let objid = new ObjectId(id);
+      const res = await ItemCollection.findOneAndDelete({_id: objid});
+      if (!res) return {success: false};
+      return {success: true};
     }
 }

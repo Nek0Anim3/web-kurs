@@ -3,6 +3,8 @@
 import { Box, Button, Card, CardContent, IconButton, Typography } from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { useActionState } from "react";
+import { deleteItemAction } from "@/app/wishlist/actions";
 
 type WishlistCardProps = {
     id: string,
@@ -12,7 +14,8 @@ type WishlistCardProps = {
 }
 
 export default function WishlistCard({id, itemname, price, pending}: WishlistCardProps) {
-    return(
+    
+  return(
         <Card
           variant="outlined"
           sx={{
@@ -27,7 +30,7 @@ export default function WishlistCard({id, itemname, price, pending}: WishlistCar
                 </Typography>
             </Box>
             <div>
-                {pending ? <IconButton color="error" disabled><DeleteIcon/></IconButton> : <IconButton color="error"><DeleteIcon/></IconButton>}
+                {pending ? <IconButton color="error" disabled><DeleteIcon/></IconButton> : <IconButton color="error" onClick={() => deleteItemAction(id)}><DeleteIcon/></IconButton>}
                 {pending ? <IconButton color="primary" disabled><EditIcon/></IconButton> : <IconButton color="primary"><EditIcon/></IconButton>}
             </div>
             

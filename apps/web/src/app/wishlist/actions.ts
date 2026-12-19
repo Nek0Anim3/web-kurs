@@ -44,3 +44,24 @@ export async function addItemAction(formData: FormData) {
     if (!res.ok) return { error: 'Could not add item' };
     revalidatePath('/wishlist');
 }
+
+export async function deleteItemAction(id: string) {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get('session_id');
+    console.log("addItemAction calling");
+    
+    if (!sessionCookie) return { error: 'Not authorized' };
+    const res = await fetch(`${API_URL}/api/items/remove`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionCookie.value}`,  
+    },
+    body: JSON.stringify({_id: id}),              
+    cache: 'no-store',
+    });
+    
+    if (!res.ok) return { error: 'Could not delete item' };
+    console.log("Removed item!")
+    revalidatePath('/wishlist');
+}

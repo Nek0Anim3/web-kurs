@@ -1,4 +1,4 @@
-import {z} from 'zod'
+import {string, z} from 'zod'
 import { ObjectId } from 'mongodb';
 import { ItemResponse } from '@webserver-kurs/contracts';
 //session schema for db/server
@@ -14,6 +14,8 @@ export const ItemSchema = z.object({itemname: ItemName, price: ItemPrice}).stric
 export const ItemSchemaDB = z.object({itemname: ItemName, price: ItemPrice, ownerid: z.string()});
 export type ItemObject = z.infer<typeof ItemSchema>;
 export type ItemObjectDB = z.infer<typeof ItemSchemaDB>;
+export const ItemIDSchema = z.object({_id: z.string()})
+export type ItemIDType = z.infer<typeof ItemIDSchema>;
 export const ItemClientSchema = z.object({id: z.string(), itemname: ItemName, price: ItemPrice});
 export type ItemClientObject = z.infer<typeof ItemClientSchema>;
 export const ItemClientList = z.array(ItemClientSchema); 

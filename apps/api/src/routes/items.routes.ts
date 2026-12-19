@@ -3,17 +3,16 @@ import { zValidator } from '@hono/zod-validator';
 import { CreateItemBody, ItemListResponse, ItemParams, ItemResponse, UserIDSchema } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
 import { czValidator } from '../util/validatorwrap';
-import { ItemClientSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
+import { ItemClientSchema, ItemIDSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
 import { hashSession } from './auth.routes';
 import type { ItemService } from '../services/items.service';
 import { error } from 'console';
-import { json } from 'zod';
+import { json, success } from 'zod';
 
 export const itemRoutes = (service: AuthService, itemservice: ItemService) => 
     new Hono()
     .post('/add', czValidator('cookie', SessionCookieSchema), czValidator('json', ItemSchema), async (c) => {
         const sessionCookie = c.req.valid('cookie');
-        console.log(sessionCookie.session_id)
         const body = c.req.valid('json');
         if (!sessionCookie) return c.json({"success": false}, 400);
         const userid = await service.getUserIDbyCookie(hashSession(sessionCookie.session_id))
@@ -28,7 +27,6 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) =>
     })
     .get('/get', czValidator('cookie', SessionCookieSchema), async (c) => {
         const sessionCookie = c.req.valid('cookie');
-        console.log(sessionCookie.session_id)
         if (!sessionCookie) return c.json({"success": false}, 400);
         const userid = await service.getUserIDbyCookie(hashSession(sessionCookie.session_id))
         if (!userid) return c.json({"error": "Failed to find userid"}, 404)
@@ -36,4 +34,13 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) =>
         const itemArray = await itemservice.getAllItems(userid);
         console.log(itemArray)
         return c.json(itemArray, 200);
+    })
+    .post('/remove', czValidator('cookie', SessionCookieSchema), czValidator('json', ItemIDSchema), async(c) => {
+        const sessionCookie = c.req.valid('cookie');
+        
+        if (!sessionCookie) return c.json({"success": false}, 400);
+        const data = c.req.valid('json');
+        const result = await itemservice.removeItem(data._id);
+        if (!result.success) return c.json({"success": false}, 404);
+        return c.json({"success": true}, 200);
     })
