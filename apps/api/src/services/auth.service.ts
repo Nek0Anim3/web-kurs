@@ -1,9 +1,8 @@
 import { type RegisterForm, AuthResponse, type LoginForm, UserDocument } from "@webserver-kurs/contracts";
 import { hash, verify } from "argon2";
-import { SessionSchema, type SessionCookie } from "../util/dbschema";
+import { SessionSchema } from "../util/dbschema";
 import { RegisterCollection, SessionCollection } from "../infra/database.repository";
 import { MongoServerError, ObjectId } from "mongodb";
-import type { UUID } from "crypto";
 
 export class AuthService {
     async register(data: RegisterForm): Promise<AuthResponse> {

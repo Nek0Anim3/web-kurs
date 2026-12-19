@@ -1,5 +1,4 @@
-import type { CreateItemBody } from '@webserver-kurs/contracts';
-import type { ItemObject, ItemObjectDB } from '../util/dbschema';
+import type { ItemObjectDB } from '../util/dbschema';
 import { ItemCollection } from '../infra/database.repository';
 import { ObjectId } from 'mongodb';
 

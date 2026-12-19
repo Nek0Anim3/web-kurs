@@ -1,7 +1,6 @@
-import { RegisterForm, UserDocument } from "@webserver-kurs/contracts";
-import {ItemSchema, SessionSchema, type ItemObject, type ItemObjectDB} from '../util/dbschema'
+import { UserDocument } from "@webserver-kurs/contracts";
+import { SessionSchema, type ItemObjectDB} from '../util/dbschema'
 import { MongoClient } from "mongodb";
-import {z} from 'zod'
 
 const client = new MongoClient(process.env.MONGO_URI!);
 try {

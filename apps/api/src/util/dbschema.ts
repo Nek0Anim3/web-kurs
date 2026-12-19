@@ -1,6 +1,5 @@
-import {string, z} from 'zod'
+import {z} from 'zod'
 import { ObjectId } from 'mongodb';
-import { ItemResponse } from '@webserver-kurs/contracts';
 //session schema for db/server
 export const SessionSchema = z.object({_id: z.string().max(64), userid: z.instanceof(ObjectId), expiresAt: z.date()});
 export const SessionCookieSchema = z.object({session_id: z.uuid(),});
