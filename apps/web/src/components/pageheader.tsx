@@ -8,8 +8,6 @@ type PageHeaderProps = {
     username: string
 }
 
-
-
 export default function PageHeader({username}: PageHeaderProps) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);

@@ -3,7 +3,6 @@ import { cookies } from "next/headers"
 import {redirect} from "next/navigation"
 import { AuthResponse, LoginForm, RegisterForm} from "@webserver-kurs/contracts"
 import { API_URL } from "../../../next.config";
-import { error } from "console";
 
 export async function registerAction(_prev: {error?: string} | undefined, formData: FormData) {
     console.log("PARSING REG FORM");

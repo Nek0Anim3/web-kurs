@@ -10,7 +10,6 @@ import {
   Stack,
   InputAdornment,
 } from '@mui/material';
-import { addItemAction } from '@/app/wishlist/actions';
 import { startTransition, useActionState, useState } from 'react';
 
 interface AddWishDialogProps {
@@ -50,7 +49,6 @@ export default function AddWishDialog({
                 label="Wish Name"
                 fullWidth
                 />
-
                 <TextField
                 required
                 name="price"

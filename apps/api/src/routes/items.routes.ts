@@ -1,13 +1,9 @@
 import { Hono } from 'hono';
-import { zValidator } from '@hono/zod-validator';
-import { CreateItemBody, ItemListResponse, ItemParams, ItemResponse, UserIDSchema } from '@webserver-kurs/contracts';
 import type { AuthService } from '../services/auth.service';
 import { czValidator } from '../util/validatorwrap';
-import { ItemClientSchema, ItemIDSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
+import { ItemIDSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
 import { hashSession } from './auth.routes';
 import type { ItemService } from '../services/items.service';
-import { error } from 'console';
-import { json, success } from 'zod';
 
 export const itemRoutes = (service: AuthService, itemservice: ItemService) => 
     new Hono()

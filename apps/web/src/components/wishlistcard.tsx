@@ -1,9 +1,8 @@
 'use client'
 
-import { Box, Button, Card, CardContent, IconButton, Typography } from "@mui/material";
+import { Box, Card, CardContent, IconButton, Typography } from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import { useActionState } from "react";
 import { deleteItemAction } from "@/app/wishlist/actions";
 
 type WishlistCardProps = {

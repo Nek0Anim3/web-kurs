@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useOptimistic, useState } from "react";
+import { useOptimistic, useState } from "react";
 import { ItemClientObject, ItemObject } from "../../../api/src/util/dbschema";
 import { addItemAction } from "@/app/wishlist/actions";
 import { Box, Button, Stack } from "@mui/material";
