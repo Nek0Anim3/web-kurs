@@ -16,7 +16,7 @@ export const HTTPErrorCodeSchema = z.enum(
 
 export type HTTPErrorCode = z.infer<typeof HTTPErrorCodeSchema>;
 
-export const Username = z.string().trim().min(3).max(25).regex(/^[a-zA-Zа-яА-ЯёЁ0-9 ]+$/, 'Only letters, nums, spaces');
+export const Username = z.string().trim().min(3).max(25).regex(/^[a-zA-Zа-яА-ЯёЁ0-9_ ]+$/, 'Only letters, nums, underscore, spaces');
 export const Email = z.email("incorrect mail").trim().toLowerCase();
 export const Password = z.string().min(8).max(64).trim();
 

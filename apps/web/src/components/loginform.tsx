@@ -40,7 +40,7 @@ function validate(values: Values, isLogin: boolean): FormErrors {
     } else if (name.length > USERNAME_MAX_LENGTH) {
       errors.username = `Max ${USERNAME_MAX_LENGTH} characters`;
     } else if (!USERNAME_REGEX.test(name)) {
-      errors.username = 'Only letters, nums and spaces';
+      errors.username = 'Only letters, nums, spaces and underscores';
     }
   }
 
