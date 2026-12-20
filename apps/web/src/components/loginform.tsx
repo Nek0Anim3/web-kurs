@@ -85,6 +85,16 @@ export default function LoginForm() {
     undefined
   );
 
+  const emailTaken = stateReg?.error === 'EMAIL_TAKEN'
+
+  const emailError =
+    errors.email ?? (emailTaken ? 'This email is already registered' : undefined);
+
+  const formError = isLogin
+    ? state?.error
+    : stateReg?.error === 'FAILED'
+      ? 'Something went wrong. Try again.'
+      : undefined;
   const pending = isLogin ? isPending : isPendingReg;
 
   const handleChange =
@@ -160,8 +170,8 @@ export default function LoginForm() {
             variant="outlined"
             value={values.email}
             onChange={handleChange('email')}
-            error={!!errors.email}
-            helperText={errors.email}
+            error={!!emailError}
+            helperText={emailError}
           />
 
           <TextField
