@@ -51,6 +51,9 @@ function validate(values: Values, isLogin: boolean): FormErrors {
     errors.email = 'Incorrect email';
   }
 
+  if (values.password.length < 8) {
+    errors.password = 'Password must be 8+ characters';
+  }
   if (!values.password) {
     errors.password = 'Enter password';
   }
