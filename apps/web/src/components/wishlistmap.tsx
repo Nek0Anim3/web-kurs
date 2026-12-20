@@ -76,22 +76,41 @@ export default function WishlistList({items}: {items: ItemClientObject[]}
         await deleteItemAction(id);
     }
     return (
-        <Box>
-            <Stack>
-                <Stack direction="row" spacing={1} sx={{justifyContent: "flex-end", pb: 1}}>
-                    <Button variant="outlined" color="success" startIcon={<AddOutlinedIcon />} onClick={openAdd}>Add Wish</Button>
+       <Box sx={{ width: '100%' }}>
+            <Box sx={{ width: 'min(100%, 900px)', mx: 'auto' }}>
+                <Stack direction="row" sx={{ justifyContent: 'flex-end', pb: 1 }}>
+                    <Button
+                    variant="outlined"
+                    color="success"
+                    startIcon={<AddOutlinedIcon />}
+                    onClick={openAdd}
+                    >
+                    Add Wish
+                    </Button>
                 </Stack>
-                <Stack spacing={1.5} sx={{border: 1, borderRadius: '12px', width: '150vh', padding: '16px', borderColor: 'divider'}}>
+
+                <Stack
+                    spacing={1.5}
+                    sx={{
+                    border: 1,
+                    borderColor: 'divider',
+                    borderRadius: '12px',
+                    width: '100%',
+                    p: { xs: 1, sm: 2 },
+                    boxSizing: 'border-box',
+                    }}
+                >
                     {optimisticItems.map((item) => (
-                        <WishlistCard
+                    <WishlistCard
                         key={item.id}
                         {...item}
                         onEdit={() => openEdit(item)}
                         onDelete={remove}
-                        />
+                    />
                     ))}
                 </Stack>
-            </Stack>
+            </Box>
+
             <AddWishDialog
             key={editing?.id ?? 'new'}
             open={open}
@@ -100,12 +119,11 @@ export default function WishlistList({items}: {items: ItemClientObject[]}
             onSubmit={editing ? (fd) => sendEditData(editing.id, fd) : sendAddData}
             />
             <Snackbar
-                open={!!error}
-                autoHideDuration={4000}
-                onClose={() => setError(undefined)}
-                message={error}
+            open={!!error}
+            autoHideDuration={4000}
+            onClose={() => setError(undefined)}
+            message={error}
             />
         </Box>
-
     )
 }

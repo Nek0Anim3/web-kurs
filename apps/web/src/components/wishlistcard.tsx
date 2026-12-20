@@ -18,28 +18,40 @@ type WishlistCardProps = {
 export default function WishlistCard({id, itemname, price, pending, onEdit, onDelete}: WishlistCardProps) {
   const [isPending, startTransition] = useTransition();
   const busy = pending || isPending;
-  return(
-        <Card
-          variant="outlined"
-          sx={{
-            width: { xs: '100%', md: '100%' }, 
-          }}
-        >
-          <CardContent sx={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
-            <Box>
-                <Typography variant="h6">{itemname}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                {price} UAH
-                </Typography>
-            </Box>
-            <div>
-                <IconButton color="error" onClick={() => startTransition(async () => { await onDelete(id)})}><DeleteIcon/></IconButton>
-                <IconButton color="primary" disabled={busy} onClick={onEdit}><EditIcon/></IconButton>
-            </div>
-            
-            
-          </CardContent>
-          
-        </Card>
-    );
+  return (
+    <Card variant="outlined" sx={{ width: '100%', minWidth: 0 }}>
+      <CardContent
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 1,
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="h6" sx={{ overflowWrap: 'anywhere' }}>
+            {itemname}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {price} UAH
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', flexShrink: 0 }}>
+          <IconButton
+            color="error"
+            onClick={() =>
+              startTransition(async () => {
+                await onDelete(id);
+              })
+            }
+          >
+            <DeleteIcon />
+          </IconButton>
+          <IconButton color="primary" disabled={busy} onClick={onEdit}>
+            <EditIcon />
+          </IconButton>
+        </Box>
+      </CardContent>
+    </Card>
+  );
 }

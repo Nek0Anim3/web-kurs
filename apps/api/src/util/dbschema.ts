@@ -7,7 +7,7 @@ export const SessionCookieSchema = z.object({session_id: z.uuid(),});
 export type SessionSchema = z.infer<typeof SessionSchema>;
 export type SessionCookie = z.infer<typeof SessionCookieSchema>;
 
-export const ItemName = z.string().min(1).max(255);
+export const ItemName = z.string().min(1).max(50);
 export const ItemPrice = z.number();
 export const ItemSchema = z.object({itemname: ItemName, price: ItemPrice}).strict();
 export const ItemSchemaDB = z.object({itemname: ItemName, price: ItemPrice, ownerid: z.string()});

@@ -1,83 +1,204 @@
-'use client'
-import { loginAction, registerAction } from "@/app/login/actions";
-import { Box, Button, Link, Paper, Stack, TextField, Typography } from "@mui/material"
-import { useActionState, useState } from "react"
+'use client';
+
+import { loginAction, registerAction } from '@/app/login/actions';
+import {
+  Box,
+  Button,
+  Link,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { useActionState, useState } from 'react';
+
+const USERNAME_MAX_LENGTH = 25;
+const USERNAME_REGEX = /^[a-zA-Zа-яА-ЯёЁ0-9 ]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface FormErrors {
+  username?: string;
+  email?: string;
+  password?: string;
+  password2?: string;
+}
+
+interface Values {
+  username: string;
+  email: string;
+  password: string;
+  password2: string;
+}
+
+function validate(values: Values, isLogin: boolean): FormErrors {
+  const errors: FormErrors = {};
+
+  if (!isLogin) {
+    const name = values.username.trim();
+    if (!name) {
+      errors.username = 'Enter username';
+    } else if (name.length > USERNAME_MAX_LENGTH) {
+      errors.username = `Max ${USERNAME_MAX_LENGTH} characters`;
+    } else if (!USERNAME_REGEX.test(name)) {
+      errors.username = 'Only letters, nums and spaces';
+    }
+  }
+
+  const email = values.email.trim();
+  if (!email) {
+    errors.email = 'Enter email';
+  } else if (!EMAIL_REGEX.test(email)) {
+    errors.email = 'Incorrect email';
+  }
+
+  if (!values.password) {
+    errors.password = 'Enter password';
+  }
+
+  if (!isLogin) {
+    if (!values.password2) {
+      errors.password2 = 'Confirm password';
+    } else if (values.password !== values.password2) {
+      errors.password2 = 'Password mismatch';
+    }
+  }
+
+  return errors;
+}
 
 export default function LoginForm() {
-    const [username, setUsername] = useState<string>('');
-    const [email, setEmail] = useState<string>('');
-    const [password, setPassword] = useState<string>('');
-    const [password2, setPassword2] = useState<string>('');
-    const [isLogin, setLoginPage] = useState<boolean>(false);
+  const [values, setValues] = useState<Values>({
+    username: '',
+    email: '',
+    password: '',
+    password2: '',
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isLogin, setLoginPage] = useState<boolean>(false);
 
-    const changeUsername = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setUsername(e.target.value);
-    };
-    const changeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setEmail(e.target.value);
-    };
-    const changePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPassword(e.target.value);
-    };
-    const changePassword2 = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPassword2(e.target.value);
+  const [state, formAction, isPending] = useActionState(loginAction, undefined);
+  const [stateReg, formRegAction, isPendingReg] = useActionState(
+    registerAction,
+    undefined
+  );
+
+  const pending = isLogin ? isPending : isPendingReg;
+
+  const handleChange =
+    (field: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setValues((prev) => ({ ...prev, [field]: value }));
+
+      setErrors((prev) => {
+        const next = { ...prev, [field]: undefined };
+        if (field === 'password') next.password2 = undefined;
+        return next;
+      });
     };
 
-    const changeToLogin = () => {
-        setLoginPage(!isLogin);
-        setEmail('')
-        setPassword('')
-        setPassword2('')
-        setUsername('')
+  const changeToLogin = () => {
+    setLoginPage((prev) => !prev);
+    setValues({ username: '', email: '', password: '', password2: '' });
+    setErrors({});
+  };
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    const validationErrors = validate(values, isLogin);
+    if (Object.keys(validationErrors).length > 0) {
+      e.preventDefault();
+      setErrors(validationErrors);
     }
+  }
 
+  return (
+    <Box
+      sx={{
+        minHeight: '100dvh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: 2,
+        boxSizing: 'border-box',
+      }}
+    >
+      <Typography variant="h5" sx={{ mb: 2 }}>
+        {isLogin ? 'Login' : 'Register'}
+      </Typography>
 
-    const [state, formAction, isPending] = useActionState(loginAction,undefined);
-    const [stateReg, formRegAction, isPendingReg] = useActionState(registerAction, undefined);
+      <Paper sx={{ maxWidth: 400, width: '100%' }}>
+        <Stack
+          component="form"
+          action={isLogin ? formAction : formRegAction}
+          onSubmit={handleSubmit}
+          noValidate
+          spacing={1.5}
+          sx={{ p: { xs: 2, sm: 4 } }}
+        >
+          {!isLogin && (
+            <TextField
+              name="username"
+              label="Username"
+              variant="outlined"
+              value={values.username}
+              onChange={handleChange('username')}
+              error={!!errors.username}
+              helperText={
+                errors.username ??
+                `${values.username.trim().length}/${USERNAME_MAX_LENGTH}`
+              }
+            />
+          )}
 
-    return(
-        <Box sx={{minHeight: '100vh', display: "flex", alignItems: "center", justifyContent: "center", p: 2, flexDirection: "column"}}>
-            {isLogin ? (<Typography>Login</Typography>) : (<Typography>Register</Typography>)}
-            
-            <Paper sx={{maxWidth: 400, mx: 'auto', maxHeight: 700, width: '100%', height: '100%'}}>
+          <TextField
+            name="email"
+            label="Email"
+            type="email"
+            variant="outlined"
+            value={values.email}
+            onChange={handleChange('email')}
+            error={!!errors.email}
+            helperText={errors.email}
+          />
 
-                <Stack component="form" action={isLogin ? formAction : formRegAction} sx={{maxWidth: 350, mx: 'auto', padding: '30px'}} spacing={1.5}>
-                    {isLogin ? (
-                    <>
-                            <TextField name="email" variant="outlined" 
-                            type="email" label="Email" 
-                            onChange={changeEmail} value={email}></TextField>
-                            <TextField name="password" variant="outlined" 
-                            type="password" label="Password" 
-                            onChange={changePassword} value={password}></TextField>
-                            <Button type="submit" variant="contained">Log In</Button>
-                            <Link component="button" type="button" variant="body1" underline="hover" onClick={changeToLogin}>Sign Up</Link>
-                    </>) : 
-                    (<>
-                            <TextField name="username" 
-                            variant="outlined" 
-                            type="text" label="Username" onChange={changeUsername} value={username}></TextField>
-                            <TextField name="email" 
-                            variant="outlined" 
-                            type="email" label="Email" onChange={changeEmail} value={email}></TextField>
-                            <TextField name="password" 
-                            variant="outlined" 
-                            type="password" 
-                            label="Password" onChange={changePassword} value={password}></TextField>
-                            
-                            <TextField variant="outlined" type="password" label="Confirm Password" onChange={changePassword2}></TextField>
+          <TextField
+            name="password"
+            label="Password"
+            type="password"
+            variant="outlined"
+            value={values.password}
+            onChange={handleChange('password')}
+            error={!!errors.password}
+            helperText={errors.password}
+          />
 
-                            <Button variant="contained" type="submit" disabled={isPending}>{isPending ? "Wait..." : "Sign Up"}</Button>
-                            <Link component="button" type="button" variant="body1" underline="hover" onClick={changeToLogin}>Log In</Link>
-           
-                        
+          {!isLogin && (
+            <TextField
+              label="Confirm Password"
+              type="password"
+              variant="outlined"
+              value={values.password2}
+              onChange={handleChange('password2')}
+              error={!!errors.password2}
+              helperText={errors.password2}
+            />
+          )}
 
-                    </>)}
-                </Stack>
+          <Button type="submit" variant="contained" disabled={pending}>
+            {pending ? 'Wait...' : isLogin ? 'Log In' : 'Sign Up'}
+          </Button>
 
-                
-            </Paper>
-        </Box>
-        
-    )
+          <Link
+            component="button"
+            type="button"
+            variant="body1"
+            underline="hover"
+            onClick={changeToLogin}
+          >
+            {isLogin ? 'Sign Up' : 'Log In'}
+          </Link>
+        </Stack>
+      </Paper>
+    </Box>
+  );
 }
