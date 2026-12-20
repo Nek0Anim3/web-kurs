@@ -4,16 +4,20 @@ import { Box, Card, CardContent, IconButton, Typography } from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import { deleteItemAction } from "@/app/wishlist/actions";
+import { useTransition } from "react";
 
 type WishlistCardProps = {
     id: string,
     itemname: string,
     price: number,
-    pending?: boolean
+    pending?: boolean,
+    onEdit: () => void,
+    onDelete: (id: string) => Promise<void>
 }
 
-export default function WishlistCard({id, itemname, price, pending}: WishlistCardProps) {
-    
+export default function WishlistCard({id, itemname, price, pending, onEdit, onDelete}: WishlistCardProps) {
+  const [isPending, startTransition] = useTransition();
+  const busy = pending || isPending;
   return(
         <Card
           variant="outlined"
@@ -29,8 +33,8 @@ export default function WishlistCard({id, itemname, price, pending}: WishlistCar
                 </Typography>
             </Box>
             <div>
-                {pending ? <IconButton color="error" disabled><DeleteIcon/></IconButton> : <IconButton color="error" onClick={() => deleteItemAction(id)}><DeleteIcon/></IconButton>}
-                {pending ? <IconButton color="primary" disabled><EditIcon/></IconButton> : <IconButton color="primary"><EditIcon/></IconButton>}
+                <IconButton color="error" onClick={() => startTransition(async () => { await onDelete(id)})}><DeleteIcon/></IconButton>
+                <IconButton color="primary" disabled={busy} onClick={onEdit}><EditIcon/></IconButton>
             </div>
             
             

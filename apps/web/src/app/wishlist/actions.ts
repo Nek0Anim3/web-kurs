@@ -65,3 +65,23 @@ export async function deleteItemAction(id: string) {
     console.log("Removed item!")
     revalidatePath('/wishlist');
 }
+
+export async function updateItemAction(id: string, formData: FormData) {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get('session_id');
+    console.log("updateItemAction calling");
+    
+    if (!sessionCookie) return { error: 'Not authorized' };
+    const res = await fetch(`${API_URL}/api/items/update`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionCookie.value}`,  
+    },
+    body: JSON.stringify({id: id, itemname: formData.get('itemname'), price: Number(formData.get('price'))}),              
+    cache: 'no-store',
+    });
+    if (!res.ok) return { error: 'Could not update item' };
+    console.log("Updated item!")
+    revalidatePath('/wishlist');
+}

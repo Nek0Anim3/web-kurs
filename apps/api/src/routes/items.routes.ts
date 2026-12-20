@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { AuthService } from '../services/auth.service';
 import { czValidator } from '../util/validatorwrap';
-import { ItemIDSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
+import { ItemClientSchema, ItemIDSchema, ItemSchema, SessionCookieSchema } from '../util/dbschema';
 import { hashSession } from './auth.routes';
 import type { ItemService } from '../services/items.service';
 
@@ -39,4 +39,13 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) =>
         const result = await itemservice.removeItem(data._id);
         if (!result.success) return c.json({"success": false}, 404);
         return c.json({"success": true}, 200);
+    })
+    .post('/update', czValidator('cookie', SessionCookieSchema), czValidator('json', ItemClientSchema), async (c) => {
+        console.log(`/update: GOT DATA: ${c.req.json()}`)
+        const sessionCookie = c.req.valid('cookie');
+        if (!sessionCookie) return c.json({"success": false}, 400);
+        const data = c.req.valid('json');
+        const result = await itemservice.updateItem(data);
+        if (!result) return c.json({success: false}, 404);
+        return c.json({success: true}, 200);
     })

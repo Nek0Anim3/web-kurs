@@ -1,4 +1,4 @@
-import type { ItemObjectDB } from '../util/dbschema';
+import type { ItemClientObject, ItemObjectDB } from '../util/dbschema';
 import { ItemCollection } from '../infra/database.repository';
 import { ObjectId } from 'mongodb';
 
@@ -20,9 +20,24 @@ export class ItemService {
       }));
     }
     async removeItem(id: string) {
-      let objid = new ObjectId(id);
+      const objid = new ObjectId(id);
       const res = await ItemCollection.findOneAndDelete({_id: objid});
       if (!res) return {success: false};
       return {success: true};
+    }
+    async updateItem(data: ItemClientObject) {
+      const {id, ...updateFields} = data;
+      const objid = new ObjectId(data.id);
+      const res = await ItemCollection.findOneAndUpdate(
+        { _id: objid },
+        {
+          $set: updateFields,
+        },
+        {
+          returnDocument: "after",
+        }
+      ); 
+      if (!res) return false;
+      return true;
     }
 }
