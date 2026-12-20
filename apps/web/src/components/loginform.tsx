@@ -13,7 +13,7 @@ import {
 import { useActionState, useState } from 'react';
 
 const USERNAME_MAX_LENGTH = 25;
-const USERNAME_REGEX = /^[a-zA-Zа-яА-ЯёЁ0-9 ]+$/;
+const USERNAME_REGEX = /^[a-zA-Zа-яА-ЯёЁ0-9_ ]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface FormErrors {
