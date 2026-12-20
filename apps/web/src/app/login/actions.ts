@@ -10,6 +10,8 @@ export type RegisterState =
 
 export async function registerAction(_prev: {error?: string} | undefined, formData: FormData): Promise<RegisterState> {
     console.log("PARSING REG FORM");
+    const mail = formData.get('email');
+    if (!mail) return {error: 'FAILED'};
     const parsed = RegisterForm.safeParse({
         username: formData.get('username'),
         email: formData.get('email'),
@@ -25,7 +27,7 @@ export async function registerAction(_prev: {error?: string} | undefined, formDa
         cache: 'no-store'
     })
     console.log(`REG RES: ${res.status}`)
-    if (res.status === 409) return { error: 'EMAIL_TAKEN' };
+    if (res.status === 409) return { error: 'EMAIL_TAKEN', email: String(mail)};
     if (!res.ok) return {error: 'FAILED'};
     const resData = AuthResponse.safeParse(res.json());
     if (!resData) return {error: 'FAILED'}

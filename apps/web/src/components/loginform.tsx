@@ -85,7 +85,7 @@ export default function LoginForm() {
     undefined
   );
 
-  const emailTaken = stateReg?.error === 'EMAIL_TAKEN'
+  const emailTaken = stateReg?.error === 'EMAIL_TAKEN' && stateReg.email === values.email.trim().toLowerCase();
 
   const emailError =
     errors.email ?? (emailTaken ? 'This email is already registered' : undefined);
