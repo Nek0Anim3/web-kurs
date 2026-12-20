@@ -12,6 +12,6 @@ const app = buildApp({
   itemService
  });
 
-serve({ fetch: app.fetch, port: env.PORT }, (info) => {
+serve({ fetch: app.fetch, port: env.PORT, hostname: '127.0.0.1' }, (info) => {
   console.log(`API listening on http://localhost:${info.port}`);
 });
