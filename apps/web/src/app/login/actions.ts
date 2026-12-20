@@ -4,14 +4,20 @@ import {redirect} from "next/navigation"
 import { AuthResponse, LoginForm, RegisterForm} from "@webserver-kurs/contracts"
 import { API_URL } from "../../../next.config";
 
-export async function registerAction(_prev: {error?: string} | undefined, formData: FormData) {
+export type RegisterState =
+  | { error?: 'EMAIL_TAKEN' | 'FAILED'; email?: string }
+  | undefined;
+
+export async function registerAction(_prev: {error?: string} | undefined, formData: FormData): Promise<RegisterState> {
     console.log("PARSING REG FORM");
+    const mail = formData.get('email');
+    if (!mail) return {error: 'FAILED'};
     const parsed = RegisterForm.safeParse({
         username: formData.get('username'),
         email: formData.get('email'),
         password: formData.get('password')
     })
-    if (!parsed.success) return {error: 'Check the form'}
+    if (!parsed.success) return {error: 'FAILED'}
     console.log("Parsed Success REG");
 
     const res = await fetch(`${API_URL}/api/auth/register`, {
@@ -21,12 +27,10 @@ export async function registerAction(_prev: {error?: string} | undefined, formDa
         cache: 'no-store'
     })
     console.log(`REG RES: ${res.status}`)
-    if (!res.ok) return {error: 'Invalid register data, or already claimed'};
-    console.log(res.body);
-    console.log("NOW SEND LOGIN PLS");
-
+    if (res.status === 409) return { error: 'EMAIL_TAKEN', email: String(mail)};
+    if (!res.ok) return {error: 'FAILED'};
     const resData = AuthResponse.safeParse(res.json());
-    if (!resData) return {error: 'Invalid server data, check backend!!'}
+    if (!resData) return {error: 'FAILED'}
     const email = formData.get('email');
     const pass = formData.get('password');
     const data: FormData = new FormData();

@@ -18,6 +18,7 @@
     "argon2": "^0.45.2",
     "hono": "catalog:",
     "mongodb": "^7.10.0",
+    "resend": "^6.50.0",
     "zod": "catalog:"
   },
   "devDependencies": {
