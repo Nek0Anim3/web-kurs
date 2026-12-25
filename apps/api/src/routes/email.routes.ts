@@ -1,9 +1,5 @@
 import { Hono } from 'hono';
-import { deleteCookie, setCookie } from 'hono/cookie';
 import { czValidator } from '../util/validatorwrap';
-import { RegisterForm, AuthResponse, LoginForm, UserIDSchema } from '@webserver-kurs/contracts';
-import type { AuthService } from '../services/auth.service';
-import { createHash } from 'node:crypto';
 import { EmailTestSchema } from '../util/dbschema';
 import type { EmailService } from '../services/email.service';
 

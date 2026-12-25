@@ -33,7 +33,6 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) =>
     })
     .post('/remove', czValidator('cookie', SessionCookieSchema), czValidator('json', ItemIDSchema), async(c) => {
         const sessionCookie = c.req.valid('cookie');
-        
         if (!sessionCookie) return c.json({"success": false}, 400);
         const userid = await service.getUserIDbyCookie(hashSession(sessionCookie.session_id))
         if (!userid) return c.json({"error": "Failed to find userid"}, 404)

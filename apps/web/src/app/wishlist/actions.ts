@@ -26,12 +26,10 @@ export async function logoutAction() {
 export async function addItemAction(formData: FormData) {
     const cookieStore = await cookies();
     const sessionCookie = cookieStore.get('session_id');
-    console.log("addItemAction calling");
     const parsed = ItemSchema.safeParse({itemname: String(formData.get('itemname')), price: Number(formData.get('price'))})
     
     if (!sessionCookie) return { error: 'Not authorized' };
     if (!parsed) return {error: 'Data validation error'};
-    console.log("addItemAction VALIDATED");
     const res = await fetch(`${API_URL}/api/items/add`, {
     method: 'POST',
     headers: {
