@@ -14,3 +14,5 @@ catalog:
 onlyBuiltDependencies:
   - sharp
   - unrs-resolver
+  - esbuild
+  - argon2

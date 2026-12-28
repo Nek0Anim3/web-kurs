@@ -15,6 +15,6 @@ const app = buildApp({
   emailService
  });
 
-serve({ fetch: app.fetch, port: env.PORT, hostname: '127.0.0.1' }, (info) => {
+serve({ fetch: app.fetch, port: env.PORT, hostname: process.env.HOST ?? '127.0.0.1' }, (info) => {
   console.log(`API listening on http://localhost:${info.port}`);
 });

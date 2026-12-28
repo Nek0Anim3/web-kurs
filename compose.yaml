@@ -1,0 +1,59 @@
+name: wishlist
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?Add MONGO_USER to .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Add MONGO_PASSWORD to .env}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    init: true 
+    environment:
+      PORT: 3001
+      HOST: 0.0.0.0
+      MONGO_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/wishlistapp?authSource=admin
+      RESEND_API: ${RESEND_API:?Add RESEND_API to .env}
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/').then(()=>process.exit(0),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        API_URL: http://api:3001
+    restart: unless-stopped
+    init: true
+    environment:
+      API_URL: http://api:3001
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
