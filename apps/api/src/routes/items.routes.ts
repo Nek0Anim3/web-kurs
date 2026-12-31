@@ -43,7 +43,7 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) => {
         const userid = await service.getUserIDbyCookie(hashSession(sessionCookie.session_id))
         if (!userid) return c.json({"error": "Failed to find userid"}, 404)
         const data = c.req.valid('json');
-        const result = await itemservice.removeItem(data._id);
+        const result = await itemservice.removeItem(data._id, userid);
         if (!result.success) return c.json({"success": false}, 404);
         return c.json({"success": true}, 200);
     })
