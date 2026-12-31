@@ -4,11 +4,13 @@ services:
   mongo:
     image: mongo:8
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?Add MONGO_USER to .env}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Add MONGO_PASSWORD to .env}
     volumes:
-      - mongo-data:/data/db
+      - mongo-data:/data/dbz
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
