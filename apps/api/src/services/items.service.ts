@@ -22,10 +22,9 @@ export class ItemService {
     }
     async removeItem(id: string, ownerid: string) {
       const objid = new ObjectId(id);
-      const item = await ItemCollection.findOne({ownerid: ownerid});
+      console.log(`removeItem || OWNERID = ${ownerid}`)
+      const item = await ItemCollection.findOne({_id: objid, ownerid: ownerid});
       if (!item) return {success: false};
-      const isOwner = (item._id === new ObjectId(id)) ? true : false;
-      if (!isOwner) return {success: false};
       const res = await ItemCollection.findOneAndDelete({_id: objid});
       if (!res) return {success: false};
       return {success: true};

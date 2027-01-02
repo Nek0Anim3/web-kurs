@@ -13,8 +13,8 @@ export function userRateLimit({ limit, windowMs }: { limit: number; windowMs: nu
     for (const [id, b] of buckets) if (b.resetAt <= now) buckets.delete(id);
   }, 60_000).unref();
 
-  return createMiddleware<Vars>(async (c, next) => {
-    const id = c.get('user').id;
+  return createMiddleware<AuthVars>(async (c, next) => {
+    const id = c.get('userid').toString();
     const now = Date.now();
 
     let b = buckets.get(id);

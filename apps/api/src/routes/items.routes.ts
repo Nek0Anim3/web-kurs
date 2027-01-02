@@ -13,16 +13,12 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) => {
     const writeLimit = userRateLimit({ limit: 20, windowMs: 60_000 });  
 
     return new Hono()
-    .post('/add', auth, writeLimit, czValidator('cookie', SessionCookieSchema), czValidator('json', ItemSchema), async (c) => {
-        const sessionCookie = c.req.valid('cookie');
+    .post('/add', auth, writeLimit, czValidator('json', ItemSchema), async (c) => {
         const body = c.req.valid('json');
-        if (!sessionCookie) return c.json({"success": false}, 400);
-        const userid = await service.getUserIDbyCookie(hashSession(sessionCookie.session_id))
-        if (!userid) return c.json({"error": "Failed to find userid"}, 404)
         const result = await itemservice.addItem({
             itemname: body.itemname,
             price: body.price,
-            ownerid: userid
+            ownerid: c.get('userid').toString()
         })
         if (!result) return c.json({"success": false}, 409);
         return c.json({"success": true}, 200);
@@ -37,13 +33,9 @@ export const itemRoutes = (service: AuthService, itemservice: ItemService) => {
         console.log(itemArray)
         return c.json(itemArray, 200);
     })
-    .post('/remove', czValidator('cookie', SessionCookieSchema), czValidator('json', ItemIDSchema), async(c) => {
-        const sessionCookie = c.req.valid('cookie');
-        if (!sessionCookie) return c.json({"success": false}, 400);
-        const userid = await service.getUserIDbyCookie(hashSession(sessionCookie.session_id))
-        if (!userid) return c.json({"error": "Failed to find userid"}, 404)
+    .post('/remove', auth, czValidator('json', ItemIDSchema), async(c) => {
         const data = c.req.valid('json');
-        const result = await itemservice.removeItem(data._id, userid);
+        const result = await itemservice.removeItem(data._id, c.get('userid').toString());
         if (!result.success) return c.json({"success": false}, 404);
         return c.json({"success": true}, 200);
     })
