@@ -1,6 +1,7 @@
 import type { ItemClientObject, ItemObjectDB } from '../util/dbschema';
 import { ItemCollection } from '../infra/database.repository';
 import { ObjectId } from 'mongodb';
+import { success } from 'zod';
 
 export class NotFoundError extends Error {}
 
@@ -19,8 +20,11 @@ export class ItemService {
         price: item.price,
       }));
     }
-    async removeItem(id: string) {
+    async removeItem(id: string, ownerid: string) {
       const objid = new ObjectId(id);
+      console.log(`removeItem || OWNERID = ${ownerid}`)
+      const item = await ItemCollection.findOne({_id: objid, ownerid: ownerid});
+      if (!item) return {success: false};
       const res = await ItemCollection.findOneAndDelete({_id: objid});
       if (!res) return {success: false};
       return {success: true};
